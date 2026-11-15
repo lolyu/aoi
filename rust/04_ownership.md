@@ -49,7 +49,6 @@ fn main() {
   * mutable references
   * immutable references
 
-
 ```rust
 use std::string::String;
 
@@ -142,6 +141,13 @@ error[E0502]: cannot borrow `v` as mutable because it is also borrowed as immuta
 For more information about this error, try `rustc --explain E0502`.
 error: could not compile `references` (bin "references") due to 1 previous error
 ```
+
+* borrow checker rules:
+  * All variables can read, own, and (optionally) write their data.
+  * Creating a reference will transfer permissions from the borrowed place to the reference.
+  * Permissions are returned once the reference’s lifetime has ended.
+  * Data must outlive all references that point to it.
+
 
 ### borrow concept
 
