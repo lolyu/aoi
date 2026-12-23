@@ -1,0 +1,923 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Stanford CS193T Lecture 02：Core Prompting（PPT 图解 + 课堂笔记 + 课后深度讨论）</title>
+  <style>
+    :root {
+      --bg: #f5f7fa;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --primary: #8c1515; /* Stanford Cardinal Red */
+      --primary-light: #fdf2f2;
+      --accent: #006cb8;
+      --accent-light: #eff6ff;
+      --deep: #1e3a5f; /* Extended Discussion Theme */
+      --deep-light: #f0f5fa;
+      --deep-border: #c5d6e8;
+      --green: #166534;
+      --green-bg: #f0fdf4;
+      --green-border: #86efac;
+      --warn-bg: #fffbeb;
+      --warn-border: #d97706;
+      --border: #e5e7eb;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.82;
+      padding: 2rem 1rem 4rem;
+    }
+    .container {
+      max-width: 980px;
+      margin: 0 auto;
+    }
+    header {
+      text-align: center;
+      margin-bottom: 2rem;
+      padding: 2.6rem 2rem;
+      background: var(--card);
+      border-radius: 12px;
+      border-top: 6px solid var(--primary);
+      box-shadow: 0 4px 18px rgba(0,0,0,0.05);
+    }
+    header .badge {
+      display: inline-block;
+      background: var(--primary-light);
+      color: var(--primary);
+      font-size: 0.85rem;
+      font-weight: 700;
+      padding: 0.25rem 0.85rem;
+      border-radius: 20px;
+      margin-bottom: 0.8rem;
+      letter-spacing: 0.5px;
+    }
+    header h1 {
+      font-size: 2rem;
+      color: #111827;
+      margin-bottom: 0.6rem;
+    }
+    header .subtitle {
+      color: var(--muted);
+      font-size: 1rem;
+    }
+    .toc {
+      background: var(--card);
+      padding: 1.6rem 2rem;
+      border-radius: 10px;
+      margin-bottom: 2rem;
+      border: 1px solid var(--border);
+    }
+    .toc h2 {
+      font-size: 1.15rem;
+      color: var(--primary);
+      border: none;
+      padding: 0;
+      margin-bottom: 0.8rem;
+    }
+    .toc-group-title {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--muted);
+      margin: 0.9rem 0 0.45rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .toc ul {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+      gap: 0.45rem 1.5rem;
+      list-style: none;
+      margin: 0;
+    }
+    .toc a {
+      color: var(--text);
+      text-decoration: none;
+      font-weight: 500;
+      font-size: 0.96rem;
+    }
+    .toc a:hover {
+      color: var(--primary);
+      text-decoration: underline;
+    }
+    .toc a.deep-link:hover {
+      color: var(--deep);
+    }
+    .part-divider {
+      text-align: center;
+      margin: 3rem 0 1.8rem;
+      position: relative;
+    }
+    .part-divider::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 50%;
+      height: 2px;
+      background: var(--deep-border);
+      z-index: 0;
+    }
+    .part-divider span {
+      position: relative;
+      z-index: 1;
+      background: var(--deep);
+      color: #ffffff;
+      padding: 0.45rem 1.4rem;
+      border-radius: 24px;
+      font-size: 0.98rem;
+      font-weight: 700;
+      letter-spacing: 1px;
+    }
+    section {
+      background: var(--card);
+      padding: 2.1rem 2.3rem;
+      border-radius: 12px;
+      margin-bottom: 2rem;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.03);
+      border: 1px solid var(--border);
+    }
+    section.deep-section {
+      border-top: 4px solid var(--deep);
+      border-color: var(--deep-border);
+    }
+    h2 {
+      font-size: 1.48rem;
+      color: var(--primary);
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 0.55rem;
+      margin-bottom: 1.3rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+    section.deep-section h2 {
+      color: var(--deep);
+      border-bottom-color: var(--deep-border);
+    }
+    h2 .time {
+      font-size: 0.85rem;
+      color: var(--muted);
+      font-weight: normal;
+      background: #f3f4f6;
+      padding: 0.15rem 0.65rem;
+      border-radius: 20px;
+    }
+    section.deep-section h2 .time {
+      background: var(--deep-light);
+      color: var(--deep);
+      font-weight: 600;
+    }
+    h3 {
+      font-size: 1.14rem;
+      color: #111827;
+      margin: 1.5rem 0 0.65rem;
+      border-left: 3.5px solid var(--accent);
+      padding-left: 0.65rem;
+    }
+    section.deep-section h3 {
+      border-left-color: var(--deep);
+      color: var(--deep);
+    }
+    p { margin-bottom: 0.9rem; }
+    ul, ol { margin: 0.5rem 0 1.1rem 1.6rem; }
+    li { margin-bottom: 0.5rem; }
+    .term {
+      color: var(--accent);
+      font-weight: 700;
+      background: var(--accent-light);
+      padding: 0.05rem 0.4rem;
+      border-radius: 4px;
+    }
+    code.inline {
+      font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+      background: #f1f5f9;
+      color: #0f172a;
+      padding: 0.1rem 0.4rem;
+      border-radius: 4px;
+      font-size: 0.9em;
+    }
+    pre.code-block {
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 1.2rem 1.4rem;
+      border-radius: 8px;
+      overflow-x: auto;
+      font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+      font-size: 0.88rem;
+      line-height: 1.55;
+      margin: 0.9rem 0 1.2rem;
+    }
+    .figure-box {
+      background: #ffffff;
+      border: 1px solid #dbe2ea;
+      border-radius: 10px;
+      padding: 1.2rem 1rem 0.9rem;
+      margin: 1.3rem 0 1.5rem;
+      text-align: center;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+    }
+    .figure-box svg {
+      width: 100%;
+      height: auto;
+      max-width: 860px;
+      display: block;
+      margin: 0 auto;
+    }
+    .figure-caption {
+      font-size: 0.86rem;
+      color: var(--muted);
+      margin-top: 0.7rem;
+      padding-top: 0.5rem;
+      border-top: 1px dashed #e5e7eb;
+    }
+    blockquote {
+      background: var(--primary-light);
+      border-left: 4px solid var(--primary);
+      padding: 1rem 1.3rem;
+      margin: 1.2rem 0;
+      border-radius: 0 8px 8px 0;
+      color: #450a0a;
+      font-weight: 500;
+    }
+    section.deep-section blockquote {
+      background: var(--deep-light);
+      border-left-color: var(--deep);
+      color: #102a43;
+    }
+    blockquote .author {
+      display: block;
+      margin-top: 0.35rem;
+      font-size: 0.9rem;
+      font-weight: normal;
+      color: #7f1d1d;
+    }
+    .info-box {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-left: 4px solid var(--accent);
+      border-radius: 6px;
+      padding: 1rem 1.3rem;
+      margin: 1rem 0 1.2rem;
+      font-size: 0.96rem;
+    }
+    .prompt-box {
+      background: var(--green-bg);
+      border: 1px solid var(--green-border);
+      border-left: 4px solid var(--green);
+      border-radius: 6px;
+      padding: 1rem 1.3rem;
+      margin: 1rem 0 1.2rem;
+      font-size: 0.95rem;
+      color: #14532d;
+    }
+    .prompt-box strong.label {
+      display: block;
+      margin-bottom: 0.35rem;
+      color: var(--green);
+    }
+    .warn-box {
+      background: var(--warn-bg);
+      border: 1px dashed var(--warn-border);
+      border-radius: 8px;
+      padding: 1.2rem 1.4rem;
+      margin: 1.2rem 0;
+    }
+    .warn-box h3 {
+      margin-top: 0;
+      border-left: none;
+      padding-left: 0;
+      color: #b45309;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 1rem 0 1.2rem;
+      font-size: 0.95rem;
+    }
+    th, td {
+      border: 1px solid var(--border);
+      padding: 0.75rem 1rem;
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      background: var(--primary-light);
+      color: var(--primary);
+      white-space: nowrap;
+    }
+    section.deep-section th {
+      background: var(--deep-light);
+      color: var(--deep);
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 1rem;
+      margin: 1rem 0;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 1rem;
+      margin: 1rem 0;
+    }
+    .mini-card {
+      background: #f9fafb;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1.15rem 1.3rem;
+    }
+    .mini-card h4 {
+      color: var(--primary);
+      margin-bottom: 0.45rem;
+      font-size: 1.02rem;
+    }
+    section.deep-section .mini-card {
+      background: #f8fafc;
+      border-color: var(--deep-border);
+    }
+    section.deep-section .mini-card h4 {
+      color: var(--deep);
+    }
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-top: 2rem;
+    }
+    @media (max-width: 640px) {
+      section { padding: 1.4rem 1.1rem; }
+      header h1 { font-size: 1.6rem; }
+      pre.code-block { font-size: 0.8rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="badge">Stanford CS193T · Lecture 02 · Core Prompting（完整扩展版）</div>
+      <h1>如何高质量提示 AI：信任、证据与上下文腐烂</h1>
+      <p class="subtitle">第一部分：官方 40 页 PPT 图解与课堂笔记 · 第二部分：课后延伸讨论、工程实践与底层原理解析</p>
+    </header>
+
+    <nav class="toc">
+      <h2>课程与延伸目录</h2>
+      <div class="toc-group-title">Part 1 · CS193T Lecture 02 官方 PPT 图解与课堂完整内容</div>
+      <ul>
+        <li><a href="#intro">一、课程定位与开篇隐喻</a></li>
+        <li><a href="#style">二、提示词风格、System Prompt 与锚定</a></li>
+        <li><a href="#delegation">三、把提示词当“管理委派”与高效模式</a></li>
+        <li><a href="#trust">四、信任、证据、可观测性与推理模型</a></li>
+        <li><a href="#context-rot">五、上下文管理、上下文腐烂与位置偏差</a></li>
+        <li><a href="#resources">六、资源管理与环保成本</a></li>
+        <li><a href="#voice">七、守护独立声音与防范技能退化</a></li>
+        <li><a href="#summary">全课核心要点速查表</a></li>
+      </ul>
+      <div class="toc-group-title">Part 2 · 课后深度讨论与工程实战总结</div>
+      <ul>
+        <li><a class="deep-link" href="#ext-alice">八、《爱丽丝》名句辨析与 AI 时代的行动哲学</a></li>
+        <li><a class="deep-link" href="#ext-transparency">九、负责任 AI 核心价值：什么是“透明度”？</a></li>
+        <li><a class="deep-link" href="#ext-style-rules">十、让 AI 永远说人话：全局输出风格配置（含 Copilot CLI）</a></li>
+        <li><a class="deep-link" href="#ext-reasoning">十一、可靠性工程：如何确保 AI 输出正确推理？</a></li>
+        <li><a class="deep-link" href="#ext-context-kv">十二、底层辨析：Context、KV Cache 与 U 型注意力成因</a></li>
+        <li><a class="deep-link" href="#ext-minilessons">十三、反技能退化实操：Mini-Lessons 微课复盘法</a></li>
+      </ul>
+    </nav>
+
+    <!-- ================= PART 1 ================= -->
+
+    <!-- 一、课程定位 -->
+    <section id="intro">
+      <h2>一、课程定位与开篇隐喻 <span class="time">Slides 1–6 · 00:00 - 05:13</span></h2>
+      <p>本节课聚焦于<strong>交互式提示（Interactive Prompting）</strong>的核心技能（聊天式对话），同时也是为本学期后半段的<strong>自主智能体工作流（Autonomous Agentic Work）</strong>打下地基——在智能体模式下，你发出一句指令，AI 可能会自主工作数小时。本周工具依然是免安装的网页版 <strong>Stanford AI Playground</strong>（或任何主流厂商的标准聊天界面）。</p>
+
+      <blockquote>
+        爱丽丝问柴郡猫：“请你告诉我，我该走哪条路？”<br>
+        猫说：“那很大程度上取决于你想去哪儿。”<br>
+        爱丽丝说：“我不太在乎去哪儿——”<br>
+        猫说：“那走哪条路都无所谓。”<br>
+        爱丽丝说：“——只要能到某个地方就行。”<br>
+        猫说：“哦，只要你走得足够久，你肯定能到某个地方的。”
+        <span class="author">—— Lewis Carroll, 《爱丽丝梦游仙境》（Alice in Wonderland, 1865）</span>
+      </blockquote>
+
+      <p><strong>“我真的需要提示词策略吗？”</strong>就像爱丽丝一样，如果你不在乎产出的是“AI 垃圾（Slop）”，或者愿意花 30 轮漫长试错去生成一件宿舍 T 恤图案，那你确实不需要策略。但<strong>不要做一艘任由洋流摆布的漂流船，要学会真正掌舵航行</strong>：先明确目标，再缩短抵达终点的时间。</p>
+    </section>
+
+    <!-- 二、风格、系统提示词与锚定 -->
+    <section id="style">
+      <h2>二、提示词风格、System Prompt 与锚定 <span class="time">Slides 7–11 · 05:13 - 17:00</span></h2>
+
+      <h3>1. 提示词写作风格：工具应适应人类</h3>
+      <p><strong>简洁、直接、精准</strong>即可，完全不需要刻意模仿僵硬、计算机化或法律条文式的表达。警惕自己是否在扭曲原本的表达方式去迎合一个统计工具的“预期”——<strong>你是人类，工具应当适应你，而不是反过来</strong>（反面教材：人类低头看手机导致颈椎受损）。</p>
+
+      <h3>2. 系统提示词（System Prompt）与透明度（Slide 8 图解）</h3>
+      <p>在每一次对话开始前，AI 厂商都会在上下文窗口最顶端悄悄插入一段不可见的预设指令，称为 <span class="term">System Prompt（系统提示词）</span>，仿佛是你自己输入的一样，用来引导模型行为。</p>
+
+      <div class="figure-box">
+        <svg viewBox="0 0 860 190" xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, sans-serif">
+          <defs>
+            <marker id="arrowDark2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155"/>
+            </marker>
+          </defs>
+          <rect x="20" y="15" width="320" height="160" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2.2"/>
+          <text x="180" y="36" text-anchor="middle" font-size="12" font-weight="700" fill="#991b1b">上下文窗口 (Context Window)</text>
+
+          <rect x="36" y="46" width="288" height="36" rx="5" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+          <text x="180" y="69" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1e40af">System Prompt（厂商隐藏预设指令）</text>
+
+          <rect x="36" y="88" width="288" height="34" rx="5" fill="#fee2e2" stroke="#dc2626" stroke-width="1.5"/>
+          <text x="180" y="110" text-anchor="middle" font-size="12.5" font-weight="700" fill="#7f1d1d">Prompt（你输入的问题）</text>
+
+          <rect x="36" y="128" width="288" height="34" rx="5" fill="#ffffff" stroke="#fca5a5" stroke-width="1.5"/>
+          <text x="180" y="150" text-anchor="middle" font-size="12" fill="#475569">Welcome! Please have a ...（已生成回复）</text>
+
+          <line x1="340" y1="95" x2="415" y2="95" stroke="#334155" stroke-width="2.5" marker-end="url(#arrowDark2)"/>
+
+          <rect x="425" y="45" width="180" height="100" rx="12" fill="#ede9fe" stroke="#6d28d9" stroke-width="2"/>
+          <text x="515" y="88" text-anchor="middle" font-size="15" font-weight="700" fill="#4c1d95">LLM 神经网络</text>
+          <text x="515" y="112" text-anchor="middle" font-size="12" fill="#5b21b6">综合三部分计算概率</text>
+
+          <line x1="605" y1="95" x2="670" y2="95" stroke="#334155" stroke-width="2.5" marker-end="url(#arrowDark2)"/>
+
+          <ellipse cx="755" cy="52" rx="68" ry="18" fill="#6d28d9"/>
+          <text x="755" y="57" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff">"seat"</text>
+          <ellipse cx="755" cy="95" rx="68" ry="18" fill="#ddd6fe" stroke="#6d28d9"/>
+          <text x="755" y="100" text-anchor="middle" font-size="13" fill="#4c1d95">"drink"</text>
+          <ellipse cx="755" cy="138" rx="68" ry="18" fill="#ede9fe" stroke="#7c3aed"/>
+          <text x="755" y="143" text-anchor="middle" font-size="13" fill="#5b21b6">"cookie" / ...</text>
+        </svg>
+        <div class="figure-caption">图 1：System Prompt 悄然位于上下文窗口最顶端，与用户输入共同驱动预测（复刻自 Slide 8）</div>
+      </div>
+
+      <div class="info-box">
+        <strong>案例——Claude 系统提示词与透明度（Transparency）：</strong><br>
+        <em>“Claude 可以用例子、思想实验或隐喻来阐释解释。除非用户自己频繁说脏话或主动要求，否则 Claude 绝不说脏话，即便说也要极度克制。”</em><br>
+        这说明大厂写提示词同样直接自然、信任 LLM 对高层级指令的理解。Anthropic 将其历代系统提示词全部公开存档，是负责任 AI 核心价值 <span class="term">Transparency（透明度）</span> 的典范。
+      </div>
+
+      <h3>3. 角色扮演（Assigning a Role）</h3>
+      <p>顶级模型拥有数百万个概念节点，因此<strong>聚焦（Focus）</strong>至关重要。直接命名一个角色（如<em>“假装你是资深房产经纪人，指导我这个新人”</em>或<em>“高标准但富有同理心的软件项目经理”</em>），通常比你自己用一堆形容词去描述风格更有效。</p>
+      <p><strong>核心局限：</strong>指定角色只是把聚光灯打在模型已有知识的某个角落，<strong>无法向已训练好的模型中凭空注入新知识</strong>。</p>
+
+      <h3>4. 锚定（Grounding）：让 AI 复刻你的个人风格</h3>
+      <p><span class="term">Grounding（锚定）</span> 指直接提供你的历史作品样本、真实数据或公司政策链接，而不是依赖模型的通用训练数据。它能守护你的个人声音、降低（但无法彻底消除）幻觉，并利用 AI 强大的统计能力自动挖掘连你自己都没意识到的写作微习惯。</p>
+      <div class="prompt-box">
+        <strong class="label">PPT 原版 Grounding 提示词范例（Slide 11）：</strong>
+        “这是我为其他房产写过的 5 篇房源介绍，以及一套新挂牌房屋的事实清单（Fact sheet）。请基于这份事实清单和我的个人写作风格，为这套新房写一篇介绍。允许你顺着我的风格和合理推断增添文采与观点，但<strong>绝对不要凭空推断关于房屋的具体事实，只能使用事实清单里写明的信息</strong>。”
+      </div>
+    </section>
+
+    <!-- 三、管理委派与实用模式 -->
+    <section id="delegation">
+      <h2>三、把提示词当“管理委派”与高效模式 <span class="time">Slides 12–15 · 17:00 - 31:50</span></h2>
+      <p>讲师访谈业界 AI 超级用户发现：<strong>高效使用 AI 的技能，与“优秀管理者向人类下属委派任务”的技能高度重合。</strong>把 AI 想象成一位<strong>聪明、勤奋但刚入职的新实习生</strong>——必须把目标、规范和验收标准讲透，否则即便它很聪明、本意很好，也会把活干偏。</p>
+
+      <h3>1. 详尽工作说明书模板（Scope of Work Template，Slide 13）</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>模块</th>
+            <th>具体说明</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>What（目标）</strong></td>
+            <td>清晰陈述任务目标。</td>
+          </tr>
+          <tr>
+            <td><strong>Who（身份与受众）</strong></td>
+            <td>你的角色是什么？产出物的目标受众是谁？</td>
+          </tr>
+          <tr>
+            <td><strong>Why（背景与动机）</strong></td>
+            <td>做这件事的契机是什么？希望它达成什么效果？</td>
+          </tr>
+          <tr>
+            <td><strong>How（约束与来源）</strong></td>
+            <td>字数/篇幅约束、锚定参考资料（Grounding materials）、允许使用的外部来源、输出格式。</td>
+          </tr>
+          <tr>
+            <td><strong>Rubric（评分标准 / 验收标准）</strong></td>
+            <td>你如何定义和衡量“优秀”？（类似大型外包或商业采购中的 Acceptance Criteria）。</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h3>2. 两大超级用户实战模式（Slides 14–15）</h3>
+      <div class="grid-2">
+        <div class="mini-card">
+          <h4>模式一：“反向采访我”（Interview Me Pattern）</h4>
+          <p>写不出完整需求文档？让 AI 反过来采访你：</p>
+          <div class="prompt-box" style="margin:0.6rem 0 0;">
+            <strong class="label">基础版：</strong>
+            “我想让你帮我[为组织策划一场活动]。在开始干活前，请先采访我以了解需求，我预计你至少需要问 10 个问题才能充分理解。”<br><br>
+            <strong class="label">进阶变体：</strong>
+            “[贴入你写好的初版需求] 在开始工作前，请至少问我 3 个澄清性问题，并根据新信息更新工作范围。”
+          </div>
+        </div>
+        <div class="mini-card">
+          <h4>模式二：事后复盘提炼（Prompt Postmortem）</h4>
+          <p>历经多轮拉扯终于拿到满意成品后，立刻让 AI 帮你蒸馏成可复用的独立提示词：</p>
+          <div class="prompt-box" style="margin:0.6rem 0 0;">
+            <strong class="label">收尾模板：</strong>
+            “这正是我想要的！请写一段详尽且独立的提示词（Standalone Prompt），让我以后在新对话里第一次发送就能直接得到同样的成品。”<br>
+            <em>（既省时间，又减少未来尝试次数与 Token/能源消耗！）</em>
+          </div>
+        </div>
+      </div>
+
+      <div class="info-box">
+        <strong>课堂 Q&amp;A：个人省 Token 真能环保吗？</strong><br>
+        NVIDIA CEO 黄仁勋曾透露，<strong>目前售出的芯片中，超过一半用于“推理（Inference）”而非“训练（Training）”</strong>。虽然单次提问能耗极微，但全球海量个人与企业员工的推理叠加起来，已占据绝大多数算力与能耗。
+      </div>
+    </section>
+
+    <!-- 四、信任、证据与可观测性 -->
+    <section id="trust">
+      <h2>四、信任、证据、可观测性与推理模型 <span class="time">Slides 16–24 · 31:50 - 53:45</span></h2>
+
+      <h3>1. 警惕让模型“评价自己”</h3>
+      <p>诸如<em>“给你刚才的回答打个置信度分”</em>或<em>“种族/性别等受保护特征有没有影响你刚才给的职场建议？”</em>，<strong>LLM 在机制上天生无法可靠回答</strong>。当它评论自己上一次的回答时，只是启动了一次<strong>全新的文本生成过程</strong>——上一次前向传播时神经网络内部发生了什么，AI 自己和你一样一无所知。</p>
+
+      <h3>2. 当真相很重要时：要“证据”，不要“断言”（Slide 18）</h3>
+      <ul>
+        <li><strong>“展示你的过程（Show your work）”远胜于“你确定吗？”</strong></li>
+        <li><strong>核查每一条引用（Citations）：</strong>点开并仔细阅读。有时文章主题相关，但里面<strong>根本没有</strong> AI 声称的那个具体事实；同时核查来源本身是否可信（而非 AI 生成的垃圾站）。</li>
+        <li><strong>单独搜索核对名言（Quotes）：</strong>概率式逐词生成极易微调名言措辞，务必复制去搜索引擎核验。</li>
+      </ul>
+
+      <h3>3. 可观测性（Observability）：把过程搬进可见对话（Slides 19–21）</h3>
+      <p><span class="term">Observability（可观测性）</span> 指收集并解读系统运行、行为和性能证据的能力。既然神经网络内部是黑盒，就把更多中间步骤搬进聊天框里留存“收据”：</p>
+      <div class="warn-box">
+        <h3>两大实操改造案例（Before vs. After）</h3>
+        <ul>
+          <li><strong>案例 1（植入快速校验，防只读前 20 页 PDF 翻车）：</strong><br>
+            在原统计全班专业分布的提示词中增加一句：<em>“先告诉我你在文件里一共找到了多少名学生（Tell me the total number of students you found in the file）。”</em>——一眼就能验证它是否读完了整个文件。</li>
+          <li><strong>案例 2（回显摘要，提前介入纠偏）：</strong><br>
+            在“采访我”模式末尾追加：<em>“请以工作范围说明书（Scope of Work）的形式向我回显需求摘要，待我批准或修改后再继续执行。”</em></li>
+        </ul>
+      </div>
+
+      <h3>4. 推理模型（Reasoning Models）与思维链（Chain of Thought，Slides 22–24）</h3>
+      <p><span class="term">Reasoning Models（推理模型）</span> 在回复前会通过 <span class="term">Chain of Thought（思维链）</span> 在内部多次迭代“自我讨论”，虽然消耗更多 Token，但显著提升了复杂任务质量与过程可观测性：</p>
+      <ul>
+        <li><strong>Claude（如 Sonnet 5 开启 Thinking + Extra 强度）：</strong>显示耗时（如 <code class="inline">Thought for 56s</code>），点击顶部 <code class="inline">&gt;</code> 可展开接近原始逐字稿的思考过程（例如在给园艺书找章节引言时，自我权衡版权问题）。</li>
+        <li><strong>Gemini：</strong>点击回复底部的 <code class="inline">…</code> → 选择 <code class="inline">Show thinking steps</code>，在右侧展开结构化的<strong>思考大纲摘要</strong>（ChatGPT 同样提供大纲摘要）。</li>
+      </ul>
+    </section>
+
+    <!-- 五、上下文管理与上下文腐烂 -->
+    <section id="context-rot">
+      <h2>五、上下文管理、上下文腐烂与位置偏差 <span class="time">Slides 25–29 · 53:45 - 64:55</span></h2>
+      <blockquote>
+        “没有人把新酒装在旧皮袋里；若是这样，新酒必将皮袋裂开……惟独把新酒装在新皮袋里，两样就都保全了。”
+        <span class="author">—— 《马太福音》9:17（Matthew 9:17）· 铁律：<strong>NEW TOPIC, NEW CHAT!（换话题，开新窗！）</strong></span>
+      </blockquote>
+
+      <h3>1. 为什么换话题必须开新对话？（Slide 27 图解）</h3>
+      <p>同一个对话窗口里的<strong>所有历史 Token（你的提问 + AI 的回复）</strong>，在你每次发新消息时都会被原封不动地重新塞进上下文窗口送给 LLM。把情感建议、咖喱食谱和微积分混在一起，只会稀释注意力并浪费大量 Token 与电力：</p>
+      <div class="figure-box">
+        <svg viewBox="0 0 860 180" xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, sans-serif">
+          <rect x="20" y="15" width="820" height="150" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+          <text x="430" y="38" text-anchor="middle" font-size="13" font-weight="700" fill="#991b1b">错误示范：把所有话题塞进同一个超长对话的 Context Window</text>
+
+          <rect x="36" y="54" width="120" height="62" rx="6" fill="#dbeafe" stroke="#2563eb"/>
+          <text x="96" y="81" text-anchor="middle" font-size="12" font-weight="700" fill="#1e40af">System</text>
+          <text x="96" y="98" text-anchor="middle" font-size="12" font-weight="700" fill="#1e40af">Prompt</text>
+
+          <rect x="166" y="54" width="195" height="62" rx="6" fill="#fde68a" stroke="#d97706"/>
+          <text x="263" y="77" text-anchor="middle" font-size="12" font-weight="700" fill="#92400e">情感建议历史</text>
+          <text x="263" y="97" text-anchor="middle" font-size="11" fill="#78350f">...breakup...boundaries...feelings...</text>
+
+          <rect x="371" y="54" width="215" height="62" rx="6" fill="#fed7aa" stroke="#ea580c"/>
+          <text x="478" y="77" text-anchor="middle" font-size="12" font-weight="700" fill="#9a3412">咖喱食谱历史</text>
+          <text x="478" y="97" text-anchor="middle" font-size="11" fill="#7c2d12">...coconut milk...garam masala...</text>
+
+          <rect x="596" y="54" width="228" height="62" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+          <text x="710" y="77" text-anchor="middle" font-size="12" font-weight="700" fill="#166534">当前真正需求（占比极小）</text>
+          <text x="710" y="97" text-anchor="middle" font-size="11" fill="#14532d">Help me understand the chain rule.</text>
+
+          <text x="430" y="146" text-anchor="middle" font-size="12" font-weight="600" fill="#b91c1c">✗ 咖喱和分手的词元不属于微积分对话！稀释注意力 + 无意义的 Token 与电力消耗</text>
+        </svg>
+        <div class="figure-caption">图 2：跨话题混用同一个聊天窗口导致的上下文污染（复刻自 Slide 27）</div>
+      </div>
+
+      <h3>2. 同一话题就一定留在旧对话吗？警惕“上下文腐烂（Context Rot）”</h3>
+      <blockquote>
+        “Something is rotten in the state of Denmark.”（丹麦国中必有腐烂之物。）
+        <span class="author">—— 莎士比亚《哈姆雷特》（Hamlet, c. 1600）</span>
+      </blockquote>
+      <p>同一话题保留旧对话有时能延续学习上下文与类比，但也可能引发 <span class="term">Context Rot（上下文腐烂）</span>：即使窗口还没满，冗余历史也会导致模型陷入<strong>隧道视野（Tunnel Vision）</strong>、产生<strong>古怪执念（如挥之不去的海绵宝宝比喻）</strong>、甚至在深度私人对话中不断自我强化偏执思维；同时旧问题可能早已不代表你当下的需求。</p>
+
+      <h3>3. 首因效应、近因效应与“迷失在中间”（Slide 29 图解）</h3>
+      <blockquote>
+        “Midway upon the journey of our life... the straightforward pathway had been lost.”（在人生旅程的中途，我迷失了正路。）
+        <span class="author">—— 但丁《神曲·地狱篇》（Inferno, c. 1320）</span>
+      </blockquote>
+      <p>2023 年，包括斯坦福教授 <strong>Percy Liang</strong> 在内的研究者证实：AI 模型像人类一样存在 <span class="term">Primacy Bias（首因偏差）</span> 与 <span class="term">Recency Bias（近因偏差）</span>（小贴士：预约面试时段时，尽量选<strong>第一个</strong>或<strong>最后一个</strong>！），导致夹在长上下文中间的信息极易 <span class="term">Lost in the Middle（迷失在中间）</span>：</p>
+
+      <div class="figure-box">
+        <svg viewBox="0 0 860 195" xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, sans-serif">
+          <line x1="70" y1="150" x2="800" y2="150" stroke="#94a3b8" stroke-width="2"/>
+          <line x1="70" y1="25" x2="70" y2="150" stroke="#94a3b8" stroke-width="2"/>
+          <text x="35" y="90" text-anchor="middle" font-size="12" font-weight="600" fill="#475569" transform="rotate(-90 35 90)">模型注意力权重</text>
+
+          <rect x="250" y="30" width="370" height="120" fill="#fef3c7" opacity="0.55"/>
+          <text x="435" y="75" text-anchor="middle" font-size="14" font-weight="700" fill="#b45309">Lost in the Middle（注意力盲区）</text>
+          <text x="435" y="96" text-anchor="middle" font-size="12" fill="#92400e">既无首因加成，也无近因加成，信息最易被忽略</text>
+
+          <path d="M 90 35 C 160 38, 220 128, 435 130 C 650 128, 710 38, 780 35" fill="none" stroke="#8c1515" stroke-width="4" stroke-linecap="round"/>
+
+          <circle cx="95" cy="36" r="6" fill="#166534"/>
+          <text x="155" y="25" text-anchor="middle" font-size="12.5" font-weight="700" fill="#166534">首因偏差 (Primacy)</text>
+          <text x="155" y="172" text-anchor="middle" font-size="12" font-weight="600" fill="#1f2937">上下文最开头（System Prompt / 顶部）</text>
+
+          <circle cx="775" cy="36" r="6" fill="#166534"/>
+          <text x="715" y="25" text-anchor="middle" font-size="12.5" font-weight="700" fill="#166534">近因偏差 (Recency)</text>
+          <text x="715" y="172" text-anchor="middle" font-size="12" font-weight="600" fill="#1f2937">上下文最末尾（最新一条 Prompt）</text>
+
+          <text x="435" y="172" text-anchor="middle" font-size="12" fill="#64748b">长提示词 / 长对话中段</text>
+        </svg>
+        <div class="figure-caption">图 3：U 型注意力分布——撰写超长 Prompt 时，务必把最核心的指令与约束放在最开头或最结尾（Slide 29）</div>
+      </div>
+    </section>
+
+    <!-- 六、资源管理 -->
+    <section id="resources">
+      <h2>六、资源管理与环保成本 <span class="time">Slides 30–32 · 64:55 - 68:25</span></h2>
+
+      <div class="figure-box" style="padding:1rem;">
+        <svg viewBox="0 0 860 76" xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, sans-serif">
+          <rect x="35" y="14" width="215" height="48" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+          <text x="142" y="43" text-anchor="middle" font-size="15" font-weight="700" fill="#1e40af">高效精准 (Effective)</text>
+
+          <text x="285" y="45" text-anchor="middle" font-size="24" font-weight="800" fill="#8c1515">=</text>
+
+          <rect x="320" y="14" width="225" height="48" rx="8" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/>
+          <text x="432" y="43" text-anchor="middle" font-size="15" font-weight="700" fill="#166534">绿色环保 (Eco-friendly)</text>
+
+          <text x="580" y="45" text-anchor="middle" font-size="24" font-weight="800" fill="#8c1515">=</text>
+
+          <rect x="615" y="14" width="210" height="48" rx="8" fill="#fefce8" stroke="#ca8a04" stroke-width="2"/>
+          <text x="720" y="43" text-anchor="middle" font-size="15" font-weight="700" fill="#854d0e">节省预算 (Budget-friendly)</text>
+        </svg>
+        <div class="figure-caption">图 4：高质量提示词同时实现效果、环保与成本的三者对齐（Slide 31）</div>
+      </div>
+
+      <div class="grid-3">
+        <div class="mini-card">
+          <h4>1. 模型与思考强度匹配任务</h4>
+          <p>杀鸡别用牛刀。把 510 字缩写成 500 字或检查拼写，无需开启顶级旗舰模型 + High/Extra 思考强度。</p>
+        </div>
+        <div class="mini-card">
+          <h4>2. 避免臃肿的输入模态</h4>
+          <p>能直接复制粘贴纯文本，就<strong>不要截图上传</strong>，避免触发昂贵的图像识别流程。</p>
+        </div>
+        <div class="mini-card">
+          <h4>3. 知道何时不该用 LLM</h4>
+          <p>算术请用计算器，文档找词请用 <code class="inline">Ctrl+F</code>，查引用有时普通搜索引擎更直接。（后续课程将深入探讨 AI 的电力、水资源消耗及 Token 监控工具。）</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 七、独立声音与技能退化 -->
+    <section id="voice">
+      <h2>七、守护独立声音与防范技能退化 <span class="time">Slides 33–38 · 68:25 - 76:16</span></h2>
+
+      <h3>1. Know what you want：绝不外包“你是谁、你想要什么”</h3>
+      <p>结合第一课的神经网络：如果你不主动施加观点和品味，AI 就会像山坡上的溪流一样沿着<strong>阻力最小的路径（权重最粗的线条）</strong>滑落，最终只吐出训练数据中“他人幻想的平均值”。</p>
+      <blockquote>
+        “If I didn't define myself for myself, I would be crunched into other people's fantasies for me and eaten alive.”（如果我不为自己定义我自己，我就会被碾碎成别人对我的幻想，被生吞活剥。）
+        <span class="author">—— Audre Lorde, Sister Outsider (1984)</span>
+      </blockquote>
+
+      <h3>2. Guard what you know：警惕“外行老板陷阱”与技能退化</h3>
+      <p>把 AI 当下属委派任务的最大风险，是变成那种“连实习生都比老板懂业务”的空心老板。用好 <strong>Mini-Lessons 复盘法</strong>（详见下文第十三节）。</p>
+      <blockquote>
+        “We've grown reliant on Imperial tech, and we've made ourselves vulnerable. There's a growing list of things we've known and forgotten, things they've pushed us to forget. Things like freedom.”
+        <span class="author">—— Karis Nemik, 美剧《安多》（Andor, "The Axe Forgets", 2022）</span>
+      </blockquote>
+
+      <div class="warn-box">
+        <h3>课后反思题 &amp; Exit Survey（Slides 37–38）</h3>
+        <p>资深程序员访谈警示：<strong>技能钝化极其缓慢且无声，单靠个人直觉根本察觉不到</strong>，直到某天亲手做常规任务时才猛然发现自己忘了怎么做。</p>
+        <ol style="margin-bottom:0;">
+          <li><strong>反思 1：</strong>你目前拥有哪一项核心技能，即使借助 AI 辅助，你也希望它始终保持锋利？</li>
+          <li><strong>反思 2：</strong>你可以建立什么样的<strong>外部预警机制（烟雾报警器）</strong>，在技能悄然钝化时第一时间向你发出警报？</li>
+          <li><strong>Exit Survey（pollev.com/stanfordcs）：</strong>分享今天学到的一件有趣的事 + 分享一个目前仍感困惑或悬而未决的问题。</li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- 总结表 -->
+    <section id="summary">
+      <h2>全课核心要点速查表</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>核心主题</th>
+            <th>关键概念</th>
+            <th>一句话实战准则</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>表达与风格</strong></td>
+            <td>System Prompt / Grounding</td>
+            <td>直接清晰像和人说话；与其口头形容文风，不如直接喂真实样本并严禁编造事实（锚定）。</td>
+          </tr>
+          <tr>
+            <td><strong>任务委派</strong></td>
+            <td>5W1H + Rubric / Interview Me / Postmortem</td>
+            <td>把 AI 当聪明新实习生写清验收标准；复杂任务先让它采访你，满意后让它提炼独立提示词。</td>
+          </tr>
+          <tr>
+            <td><strong>信任与核查</strong></td>
+            <td>Observability / CoT</td>
+            <td>绝不轻信 AI 的“自我反思”；要求证据并点开核查引用；用校验问题和回显大纲把黑盒透明化。</td>
+          </tr>
+          <tr>
+            <td><strong>上下文卫生</strong></td>
+            <td>Context Rot / Lost in the Middle</td>
+            <td>换话题必开新窗；警惕长对话的“上下文腐烂”与执念；最重要指令放首尾，别藏在中间。</td>
+          </tr>
+          <tr>
+            <td><strong>资源节约</strong></td>
+            <td>Effective = Eco = Budget</td>
+            <td>小任务用轻模型，能贴文字别截图，能用计算器和 Ctrl+F 就别叫醒大模型。</td>
+          </tr>
+          <tr>
+            <td><strong>独立思考</strong></td>
+            <td>抗平庸 / 技能烟雾报警器</td>
+            <td>主动注入个人观点避免滑向统计平庸；让 AI 教你怎么复现，建立外部机制防止技能悄悄萎缩。</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- ================= PART 2: 课后延伸讨论 ================= -->
+
+    <div class="part-divider">
+      <span>PART 2 · 课后深度讨论与工程实战总结</span>
+    </div>
+
+    <!-- 八、《爱丽丝》与行动哲学 -->
+    <section id="ext-alice" class="deep-section">
+      <h2>八、《爱丽丝》名句辨析与 AI 时代的行动哲学 <span class="time">延伸讨论</span></h2>
+      <h3>1. 柴郡猫“只要走得够久，肯定能到某个地方”的真实含义</h3>
+      <ul>
+        <li><strong>原著语境（英式冷幽默 / 废话文学）：</strong>并非鸡汤式的“努力必有回报”，而是讽刺<strong>没有目标的盲目行动</strong>——只要一直在走，停下来的任何地方都算“某个地方”。</li>
+        <li><strong>CS193T 课堂语境（反面教材）：</strong>劝诫使用者不要像爱丽丝一样盲目输入模糊 Prompt、来回拉扯 30 轮浪费算力，而应带着明确目标缩短路径。</li>
+      </ul>
+
+      <h3>2. 延伸思考：AI 时代程序员的“只管做，不问前程”</h3>
+      <p>在技术范式每半年洗牌一次、无法做 3–5 年线性规划的当下，工程师的“只管做，不问前程”并非爱丽丝式的漫无目的，而是<strong>把注意力从不可控的宏观未来，收回到可控的当下行动上</strong>，以此对抗焦虑与行动瘫痪。</p>
+      <blockquote>
+        <strong>核心壁垒与提醒：</strong>持续亲手解决真实复杂问题、保持对底层原理（如 Transformer、KV Cache）的好奇心，所积累的<strong>工程直觉与系统思维</strong>不会随工具更迭而过时；唯一需要警惕的是别让“只管做”滑向重复低价值劳动，偶尔抬头确认自己在积累真正壁垒。
+      </blockquote>
+    </section>
+
+    <!-- 九、AI 透明度 -->
+    <section id="ext-transparency" class="deep-section">
+      <h2>九、负责任 AI 核心价值：什么是“透明度（Transparency）”？ <span class="time">延伸讨论</span></h2>
+      <p><strong>透明度</strong>指 AI 开发者与产品使用方，向公众公开关于 AI <strong>“如何制造、如何运作以及在何处被使用”</strong>的信息，包含两个层面：</p>
+      <div class="grid-2">
+        <div class="mini-card">
+          <h4>1. 模型开发者层面</h4>
+          <p style="margin-bottom:0;">公开训练方式、数据来源、已知局限、安全护栏及运行机制（如 Anthropic 公开 Claude 历代 System Prompt 存档）。</p>
+        </div>
+        <div class="mini-card">
+          <h4>2. 产品与使用者层面</h4>
+          <p style="margin-bottom:0;">明确告知用户正在与 AI 交互或内容由 AI 生成（如 AI 标注、客服声明、招聘/信贷审核中披露 AI 介入程度）。</p>
+        </div>
+      </div>
+      <p><strong>为何它是核心价值？</strong>① 对冲神经网络“黑盒”带来的信任危机；② 保障用户知情权与核查判断权；③ 实现安全监管与问责（Accountability）的前提。现实中它是一个在“公众知情”与“商业机密/防越狱”之间权衡的谱系。</p>
+    </section>
+
+    <!-- 十、让 AI 永远说人话 -->
+    <section id="ext-style-rules" class="deep-section">
+      <h2>十、让 AI 永远说人话：全局输出风格配置（含 Copilot CLI） <span class="time">实战工程</span></h2>
+      <p>很多模型默认输出冗长、爱堆术语。仅仅写一句“请说简单点”约束力很弱，最有效的方法是把<strong>硬性句长限制 + 正反例（Grounding）</strong>写入账号或工具的全局配置文件中。</p>
+
+      <h3>1. 通用高约束风格提示词（可直接复制）</h3>
+      <pre class="code-block">## Output Style Rules
+Always write in plain, simple language. Follow these rules strictly regardless of the model:
+- Keep sentences short (under 15 words in English, or concise clauses in Chinese). One idea per sentence.
+- Use everyday words. Replace jargon with simple terms.
+- If a technical term is required, explain it in one short sentence.
+- Use short paragraphs (2-3 sentences max) or bullet points.
+- Skip filler intros ("Great question!", "Sure!") and long summaries.
+
+Style example:
+- Bad: "Utilizing a caching mechanism substantially mitigates redundant computational overhead during iterative inference cycles."
+- Good: "Caching saves past results. This stops the AI from doing the same math twice."</pre>
+
+      <h3>2. 如何在 GitHub Copilot CLI 所有 Session / 所有模型全局生效？</h3>
+      <ul>
+        <li><strong>全局指令文件：</strong>将上述规则写入用户级文件 <code class="inline">~/.copilot/copilot-instructions.md</code>（或在 <code class="inline">~/.copilot/instructions/</code> 下按主题存放多个 <code class="inline">*.instructions.md</code> 文件）。无论在哪个代码仓库、切换 Claude / GPT / Gemini 哪个模型，启动新会话都会自动加载。</li>
+        <li><strong>验证方式：</strong>在终端运行 <code class="inline">copilot</code> 后输入 <code class="inline">/help</code> 检查加载的指令来源，并提问复杂技术概念验证输出风格。</li>
+        <li><strong>其他平台配置入口：</strong>
+          <ul>
+            <li><strong>Claude：</strong>聊天框 Style 选择器 → <em>Create &amp; Edit Styles</em>，或 <em>Settings → Profile → Personal preferences</em>；Claude Code 写入 <code class="inline">~/.claude/CLAUDE.md</code>。</li>
+            <li><strong>ChatGPT：</strong><em>Settings → Personalization → Custom Instructions</em>。</li>
+            <li><strong>长对话风格漂移重置：</strong>直接回复两词口令 <code class="inline">Shorter. Simpler.</code>（利用近因偏差瞬间拉回）。</li>
+          </ul>
+        </li>
+      </ul>
+    </section>
+
+    <!-- 十一、确保正确推理 -->
+    <section id="ext-reasoning" class="deep-section">
+      <h2>十一、可靠性工程：如何确保 AI 输出正确推理？ <span class="time">实战工程</span></h2>
+      <p>由于 LLM 本质是概率预测，无法靠口头叮嘱或事后追问“你确定吗”保证 100% 正确。必须转向<strong>“过程透明化 + 确定性工具验证”</strong>的五大防线：</p>
+      <ol>
+        <li><strong>用确定性工具兜底（绝不轻信纯文本心算）：</strong>代码与逻辑让 AI 写测试脚本/单元测试并实际运行验证；事实与引用务必亲自点开原文核对，名言单独搜索。</li>
+        <li><strong>把黑盒搬进白盒（增强可观测性）：</strong>复杂任务开启推理模型（CoT）并审查思考步骤；植入完整性校验（如先汇报读取总数）；先确认 Scope of Work 大纲再执行。</li>
+        <li><strong>锚定（Grounding）与上下文隔离：</strong>喂全日志、文档与代码上下文，严禁脑补；换话题开新窗防止 Context Rot 污染前提。</li>
+        <li><strong>用“独立对抗审查”代替“自我反思”：</strong>切忌在原窗口问“你确定吗”；正确做法是<strong>新开干净窗口（最好换不同厂商模型）</strong>，贴入“问题 + 推理过程”，让它扮演挑刺者（Red Team）专门找逻辑漏洞与隐藏假设。</li>
+        <li><strong>降低单步推理跨度：</strong>把跨越 5 步的复杂推导拆分为“明确已知 → 列出路径 → 检查边界 → 得出结论”，逐段人工把关。</li>
+      </ol>
+    </section>
+
+    <!-- 十二、Context、KV Cache 与 U 型注意力 -->
+    <section id="ext-context-kv" class="deep-section">
+      <h2>十二、底层辨析：Context、KV Cache 与 U 型注意力成因 <span class="time">底层机制</span></h2>
+
+      <h3>1. 对话的 Context 和 KV Cache 是一个东西吗？</h3>
+      <p><strong>不是。</strong>Context 是喂给模型的<strong>原始输入数据</strong>，KV Cache 是底层推理引擎为这段 Context 算出来的<strong>显存加速缓存</strong>。</p>
+      <table>
+        <thead>
+          <tr>
+            <th>对比维度</th>
+            <th>对话的 Context（上下文）</th>
+            <th>KV Cache（键值缓存）</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>本质与形态</strong></td>
+            <td>原始输入数据（System Prompt + 历史记录 + 当前输入），字符串 / Token ID 序列</td>
+            <td>以空间换时间的中间计算结果，每层 Transformer 算出的 K、V 浮点数矩阵</td>
+          </tr>
+          <tr>
+            <td><strong>存储与寿命</strong></td>
+            <td>客户端内存 / 数据库，持久化保存</td>
+            <td>推理服务器 GPU 显存（VRAM），临时存在，闲置或显存紧张即被回收</td>
+          </tr>
+          <tr>
+            <td><strong>相互关系</strong></td>
+            <td colspan="2">KV Cache 回收了对话不会丢，服务端用保留的 Context 重跑 Prefill 即可重建；但若<strong>修改历史 Context</strong>，改动点之后的 KV Cache 会全部失效（Cache Miss）。</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h3>2. 为什么必须保留 Context？</h3>
+      <p>因为 LLM 是<strong>无状态（Stateless）且权重冻结</strong>的“失忆症患者”。保留 Context 是为了：① 支撑多轮指代理解；② 实现上下文学习（In-Context Learning）；③ 充当复杂任务的工作内存（RAM）；④ 保持前缀不变以复用 KV Cache 提速降本。</p>
+
+      <h3>3. 为什么 AI 也会出现“U 型注意力曲线”（Primacy / Recency / Lost in the Middle）？</h3>
+      <p>并非刻意模仿人类，而是四大底层机制叠加的结果：</p>
+      <ul>
+        <li><strong>开头权重高 → 因果掩码与注意力汇聚（Attention Sink）：</strong>Softmax 要求权重总和恒为 1，模型习惯把最开头的几个词元当作“注意力锚点/垃圾桶”，吸收多余概率。</li>
+        <li><strong>结尾权重高 → 位置编码的远程衰减：</strong>RoPE / ALiBi 等相对位置编码在数学上天然具有远程衰减特性，距离越近的词元点积相关性越容易保持高分。</li>
+        <li><strong>中间容易丢 → Softmax 概率稀释：</strong>超长上下文中成千上万个词元瓜分 100% 的注意力蛋糕，两头不靠的中段信息极易被稀释淹没。</li>
+        <li><strong>人类训练数据先验：</strong>人类文章常把核心放开头（摘要）和结尾（总结），微调数据也习惯“规则在头、问题在尾”，模型学到了这种统计惯性。</li>
+      </ul>
+    </section>
+
+    <!-- 十三、Mini-Lessons 复盘法 -->
+    <section id="ext-minilessons" class="deep-section">
+      <h2>十三、反技能退化实操：Mini-Lessons 微课复盘法 <span class="time">习惯养成</span></h2>
+      <p>打破“把活全外包给 AI → 沦为空心老板 → 技能悄然萎缩”恶性循环的三步极简闭环：</p>
+      <div class="grid-3">
+        <div class="mini-card">
+          <h4>第一步：完事后多追问一句</h4>
+          <p style="margin-bottom:0;">每次 AI 修完 Bug 或完成任务后追问：“谢谢修好它。现在告诉我你具体做了什么，并写下步骤让我下次自己也能独立做。”</p>
+        </div>
+        <div class="mini-card">
+          <h4>第二步：沉淀个人微课文档</h4>
+          <p style="margin-bottom:0;">将原理解析与操作步骤统一归档到专属笔记文档（甚至直接让 AI 帮你自动追加更新）。</p>
+        </div>
+        <div class="mini-card">
+          <h4>第三步：定期翻阅复习</h4>
+          <p style="margin-bottom:0;">定期回顾这份文档，把每一次“外包干活”顺手转化为一次“1 分钟反向教学”，让知识真正留在脑子里。</p>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <p>整理自 Stanford CS193T Lecture 02（Core Prompting）官方 Slides、课堂视频及课后深度讨论</p>
+    </footer>
+  </div>
+</body>
+</html>
+```[cite: 2, 3, 56, 57]
