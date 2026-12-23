@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Stanford CS193T Lecture 1：AI聊天机器人工作原理（完整笔记 + 底层技术深度扩展）</title>
+  <title>Stanford CS193T Lecture 01：Thinking with AI（PPT + 课堂完整笔记 + 底层技术扩展）</title>
   <style>
     :root {
       --bg: #f5f7fa;
@@ -233,6 +233,13 @@
       color: #450a0a;
       font-weight: 500;
     }
+    blockquote .author {
+      display: block;
+      margin-top: 0.3rem;
+      font-size: 0.9rem;
+      font-weight: normal;
+      color: #7f1d1d;
+    }
     section.deep-section blockquote {
       background: var(--deep-light);
       border-left-color: var(--deep);
@@ -327,20 +334,20 @@
 <body>
   <div class="container">
     <header>
-      <div class="badge">Stanford CS193T · Lecture 1（完整扩展版）</div>
-      <h1>AI 聊天机器人如何工作：LLMs、Tokens 与幻觉</h1>
-      <p class="subtitle">第一部分：课堂原版完整笔记 · 第二部分：Transformer、Q/K/V、Softmax 与 KV Cache 底层原理深度解析</p>
+      <div class="badge">Stanford CS193T · Thinking with AI · Lecture 01</div>
+      <h1>Introduction to AI：LLMs、Tokens 与幻觉</h1>
+      <p class="subtitle">融合官方 52 页 PPT 与完整课堂讲解 · 附带 Transformer、Q/K/V、Softmax 与 KV Cache 底层技术扩展</p>
     </header>
 
     <nav class="toc">
       <h2>课程与技术目录</h2>
-      <div class="toc-group-title">Part 1 · CS193T Lecture 1 课堂原版内容</div>
+      <div class="toc-group-title">Part 1 · CS193T Lecture 01 官方 PPT 与课堂完整内容</div>
       <ul>
-        <li><a href="#intro">一、课程导论与讲师背景</a></li>
+        <li><a href="#intro">一、欢迎来到 CS193T：教学团队与课程机制</a></li>
         <li><a href="#what-is-ai">二、什么是 AI？历史演变与核心定义</a></li>
-        <li><a href="#how-it-works">三、LLM 底层原理：Token 与神经网络</a></li>
+        <li><a href="#how-it-works">三、AI 如何工作？Token、神经网络与概率表</a></li>
         <li><a href="#training">四、模型生命周期：预训练、微调与推理</a></li>
-        <li><a href="#context">五、上下文的重要性与 Transformer</a></li>
+        <li><a href="#context">五、上下文的重要性、Transformer 与上下文窗口</a></li>
         <li><a href="#failures">六、可解释性与 AI 的三大失效模式</a></li>
         <li><a href="#assignment">七、第一次作业（Assignment 1）</a></li>
       </ul>
@@ -358,470 +365,15 @@
 
     <!-- 一、课程导论 -->
     <section id="intro">
-      <h2>一、课程导论与讲师背景 <span class="time">00:00 - 05:56</span></h2>
-      <p>本节课是斯坦福大学 CS193T 的第一讲，核心议题包括：什么是 AI、AI 如何工作、上下文的重要性（贯穿整个学期的核心主题——<span class="term">Context Engineering（上下文工程）</span>，即如何管理 AI 的上下文）、AI 出错的方式，以及第一次作业介绍。本周将使用免安装的网页版 <strong>Stanford AI Playground</strong>。</p>
+      <h2>一、欢迎来到 CS193T：教学团队与课程机制 <span class="time">Slides 1–8 · 00:00 - 05:56</span></h2>
+      <p>本节课是斯坦福大学 <strong>CS193T: Thinking with AI</strong> 的第一讲，贯穿全学期的核心主题是 <span class="term">Context Engineering（上下文工程）</span>——即如何有效管理 AI 的上下文。本周使用免安装的网页版 <strong>Stanford AI Playground</strong>（或任何主流厂商的标准聊天界面）。</p>
 
-      <h3>1. 讲师背景</h3>
-      <ul>
-        <li>在斯坦福大学教授计算机科学（CS）已有 13 年，同时担任 Wilbur 宿舍楼 Junipero 的驻楼辅导员（RF）。</li>
-        <li>博士毕业于 UC San Diego，研究方向为 <strong>AI 与大型数据中心的性能优化</strong>。</li>
-        <li>2023–2024 学年曾停薪留职 12 个月，前往华盛顿特区担任<strong>美国参议院 AI 政策顾问</strong>。因此课程会持续关注数据中心、AI 政策与社会影响。</li>
-      </ul>
-
-      <h3>2. 这门课适合谁？（CS193T is for everyone）</h3>
-      <p><strong>先修要求：</strong>完全不需要任何 AI 使用经验或技术背景。</p>
-      <table>
-        <thead>
-          <tr>
-            <th>受众群体</th>
-            <th>课程价值</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td><strong>大一新生（Frosh）</strong></td>
-            <td>了解斯坦福免费提供的各类高级 AI 订阅工具，学会高效学习且不触犯学术荣誉准则（Honor Code）。</td>
-          </tr>
-          <tr>
-            <td><strong>高年级学生（Seniors）</strong></td>
-            <td>提升求职竞争力，向雇主证明自己具备“AI Ready”的职场技能。</td>
-          </tr>
-          <tr>
-            <td><strong>科研人员（本/研）</strong></td>
-            <td>掌握如何将 AI 工具融入实际科研项目。</td>
-          </tr>
-          <tr>
-            <td><strong>STEM 与 CS 专业</strong></td>
-            <td>CS 系以往课程教如何“制造/训练 AI”，本课填补空白，教如何在日常中<strong>实用地使用 AI</strong>。</td>
-          </tr>
-          <tr>
-            <td><strong>人文社科专业</strong></td>
-            <td>学会在自身领域应用 AI，同时不牺牲人文教育的核心——<strong>批判性思维与独立判断力</strong>。</td>
-          </tr>
-          <tr>
-            <td><strong>教职工与职场人士</strong></td>
-            <td>提升工作部署效率，并在组织内成为“负责任使用 AI”的意见领袖（Thought Leader）。</td>
-          </tr>
-          <tr>
-            <td><strong>AI 粉丝与批评者</strong></td>
-            <td>两者皆欢迎。即便你想致力于废除 AI，也应建立在真正了解其能力、原理和影响的扎实知识之上。</td>
-          </tr>
-        </tbody>
-      </table>
-    </section>
-
-    <!-- 二、什么是 AI -->
-    <section id="what-is-ai">
-      <h2>二、什么是 AI？历史演变与核心定义 <span class="time">05:56 - 12:55</span></h2>
-      <p>“AI（人工智能）”天生是一个定义模糊的术语，广义上指“让机器变聪明的科学”。在实践中，它是一个不断移动的目标（Moving Target）——<strong>往往指“计算机做到了让我感到惊叹的事情”</strong>。</p>
-
-      <h3>1. AI 定义的历史演变</h3>
-      <ul>
-        <li><strong>1950s–1960s：</strong>算术与基础代数（当时人们觉得数学最难，机器会做数学题就是智能）。</li>
-        <li><strong>1970s–1980s：</strong>简单规则类游戏对手（如四子棋 Connect Four）。</li>
-        <li><strong>1990s–2010s：</strong>信息检索与文档分类（Google 时代），以及在国际象棋、围棋等复杂棋类中击败人类。</li>
-        <li><strong>2020s（当下）：</strong>对话式聊天与内容生成（生成逼真的文本、图像与视频）。</li>
-      </ul>
-
-      <h3>2. 本课核心术语（Glossary）</h3>
-      <ul>
-        <li><span class="term">LLM（Large Language Model，大语言模型）</span>：基于海量文本观测词与词之间关系的<strong>“统计指纹”（Statistical Fingerprint）</strong>。例如 2024 年 5 月之前早期 ChatGPT 背后的 GPT-3.5。</li>
-        <li><span class="term">Multimodal（多模态）</span>：不仅捕捉文字间的统计关系，还涵盖图像、声音、视频等其他模态。例如 2024 年 5 月发布的 GPT-4o 乃至如今的 GPT-5.6 / 6.0 等主流模型。</li>
-        <li><span class="term">Generative AI（生成式 AI）</span>：能够生成全新内容的 AI 工具。</li>
-        <li><strong>对比概念——<span class="term">Classifier（分类器）</span>：</strong>非生成式 AI，不生成新事物，而是将已有事物归类。例如社交媒体内容审核（判定“仇恨言论”或“非仇恨言论”），或按物种对植物照片分类。</li>
-      </ul>
-    </section>
-
-    <!-- 三、底层原理 -->
-    <section id="how-it-works">
-      <h2>三、LLM 底层原理：Token 与神经网络 <span class="time">12:55 - 29:00</span></h2>
-
-      <h3>1. 填空游戏与 Next-Token Prediction</h3>
-      <p>课堂互动：请补全句子 <em>"Welcome, please have a _____."</em> 假设统计结果如下：<strong>seat (60%)</strong>、<strong>drink (30%)</strong>、<strong>look around (5%)</strong>、<strong>cookie (3%)</strong>、<strong>snack (2%)</strong>。</p>
-      <ul>
-        <li><span class="term">Token（词元）</span>：大多数情况下可简单理解为“一个单词”。有时是单词的一部分（如复合词或带前后缀的词根），有时则是表达单一概念的双词组合（Bigram）。</li>
-        <li><strong>隐式掌握语法：</strong>如果往前去掉一个词，变成 <em>"Welcome, please have _____"</em>，候选词会变成 <em>a / some / my</em>。这说明 LLM 仅靠同一套“预测下一个词”的机制，就同时捕捉了概念词义与英语语法结构。</li>
-      </ul>
-
-      <h3>2. 从查找表到神经网络（Neural Network）</h3>
-      <p>为人类语言所有可能的句子开头建立精确概率表是不可能的（组合爆炸）。因此需要一个灵活、可泛化的<strong>神经网络</strong>：</p>
-      <ul>
-        <li><strong>节点（Nodes / Circles）：</strong>代表某种概念。节点颜色深浅（激活值 Activation）代表该概念与当前输入文本的关联强度（例如“热情好客的主人”节点被高度激活，而“汽车维修”节点几乎不激活）。</li>
-        <li><strong>黑盒特性（Black Box）：</strong>AI 工程师并不人为指定哪个节点代表什么概念，这些概念在训练中自然涌现。即使事后探测，许多节点对人类而言也毫无逻辑（例如某个节点可能同时对应“爆米花、芹菜、树叶”——共同点都是“脆的 crunchy”，甚至完全找不到共同点）。</li>
-        <li><span class="term">Weights / Parameters（权重 / 参数）</span>：连接不同层节点的线条。线条粗细代表前一层概念作为下一层概念证据的相关强度。计算从左向右推进，本质是<strong>加权平均（Weighted Average）</strong>。</li>
-        <li><span class="term">Deep Learning（深度学习）</span>：指拥有许多层的“深度神经网络”。随着层数加深，每一层都站在前一层结论的“肩膀”上，从而能综合出越来越复杂的抽象概念。</li>
-        <li><strong>现代模型规模参考：</strong>传闻 GPT-5.6 拥有 <strong>100–150 层</strong>，参数量高达 <strong>2 万亿至 4 万亿（2–4 trillion）</strong>。</li>
-      </ul>
-    </section>
-
-    <!-- 四、训练与推理 -->
-    <section id="training">
-      <h2>四、模型生命周期：预训练、微调与推理 <span class="time">29:00 - 45:40</span></h2>
-      <p>AI 模型的生命周期分为两个截然不同的阶段：<strong>训练（Training）</strong>与<strong>推理（Inference）</strong>。</p>
-
-      <h3>阶段一：训练（Training）</h3>
-      <div class="grid-2">
-        <div class="mini-card">
-          <h4>1. 预训练（Pre-training）</h4>
-          <ul>
-            <li><strong>机制：</strong>初始权重全部随机。将海量文本切分为“前缀 → 下一个词”的样本（数万亿条）喂给网络。若碰巧猜对，就加粗相关连线（奖励）；猜错则变细（惩罚）。</li>
-            <li><strong>产物：</strong><strong>基座模型（Base Model）</strong>——强大的文本续写引擎，能泛化处理从未见过的输入、生成全新文本，但还不是好用的聊天助手。</li>
-            <li><strong>算力与数据：</strong>过程全自动（但数据源自人类心血，甚至包含买下实体书自动翻页扫描）。需数万至数十万块 NVIDIA GPU 24/7 运行 2–4 个月。</li>
-          </ul>
-        </div>
-        <div class="mini-card">
-          <h4>2. 后训练 / 微调（Fine-tuning）与 RLHF</h4>
-          <ul>
-            <li><strong>原因：</strong>互联网数据充斥着语法混乱、胡言乱语甚至种族歧视等冒犯性内容，模型在预训练中全盘吸收了这些模式。</li>
-            <li><strong>监督微调（SFT）：</strong>使用高质量精选对话数据，让模型学会遵循指令与多轮对话。</li>
-            <li><strong>偏好优化（<span class="term">RLHF</span> / DPO）：</strong>由人类给模型输出打分（包括 ChatGPT 中二选一“更喜欢哪个回答”），强化友好、清晰、有条理的回答，抑制有害输出。</li>
-          </ul>
-        </div>
-      </div>
-      <p><strong>关键参数——<span class="term">Temperature（温度）</span>：</strong>调高温度会提高低概率词（如 cookie、snack）被选中的几率，使生成结果更具新意和随机性；温度为 0 时完全确定性输出。</p>
-
-      <h3>阶段二：推理（Inference）</h3>
-      <p>训练一旦结束，商业模型的权重就“刻在石头上”完全冻结。在<strong>推理阶段</strong>，模型将用户的 <span class="term">Prompt（提示词）</span> 与“目前已生成的回复文本”拼接在一起作为输入，不断循环预测下一个 Token，直到回复完成。</p>
-
-      <div class="info-box">
-        <strong>课堂精彩 Q&amp;A：</strong><br>
-        <strong>问：既然训练后权重就锁定了，为什么在长对话中感觉 AI 在不断“学习”并适应我？</strong><br>
-        <strong>答：</strong>它并没有改变权重（全球数十亿人共用同一套固定权重）。让你产生“在学习”错觉的，是因为你的历史对话都保存在输入端的<strong>上下文窗口（Context Window）</strong>中，持续影响着它的下一次预测。
-      </div>
-    </section>
-
-    <!-- 五、上下文与 Transformer -->
-    <section id="context">
-      <h2>五、上下文的重要性与 Transformer <span class="time">45:40 - 55:00</span></h2>
-      <blockquote>
-        “You shall know a word by the company it keeps.”（观其伴而知其义。）<br>
-        —— 语言学家 J.R. Firth（1950年代）。词义并非字典里写死的唯一答案，而是由它周围的上下文决定的。
-      </blockquote>
-
-      <h3>1. 上下文如何剧烈改变概率？</h3>
-      <p>同样是 <em>"Welcome, please have a _____."</em>，结合说话人的视觉/场景上下文：</p>
-      <ul>
-        <li>端着饮料托盘的侍者 → <strong>drink</strong> 从 30% 飙升至 ~95%。</li>
-        <li>《黑客帝国》里端着饼干的先知（Oracle） → <strong>cookie</strong> 从 3% 飙升至 ~90%。</li>
-        <li>教室里指着座位的教授 → <strong>seat</strong> 从 60% 飙升至 ~90%。</li>
-      </ul>
-
-      <h3>2. 核心技术突破：Transformer 与注意力机制</h3>
-      <p>现代 LLM 得以爆发的关键架构创新是 <span class="term">Transformer</span>（源自著名论文 <em>"Attention Is All You Need"</em>）。它的核心思想是：<strong>不把输入中的所有词视为同等权重</strong>，而是根据主题相关性（如 <em>teacher</em>、<em>welcome</em>）以及位置（通常开头和结尾的词比中间权重更高），动态赋予不同词以更高的注意力权重。它本质上是在神经网络内部增加了专门计算注意力的额外权重。</p>
-
-      <h3>3. 上下文窗口（Context Window）</h3>
-      <p><span class="term">Context Window</span> 是模型单次推理能处理的最大 Token 上限。</p>
-      <ul>
-        <li><strong>窗口溢出示例：</strong>假设一个玩具模型的窗口上限只有 7 个 Token。输入 <em>"The teacher said welcome, please have a"</em> 时，<em>teacher</em> 在窗口内（预测 seat 概率 90%）；若改成 <em>"The teacher, smiling warmly, said welcome, please have a"</em>，<em>teacher</em> 就会掉出窗口，导致准确率跌回基准值 60%。</li>
-        <li><strong>现实规模：</strong>目前顶级商业模型的上下文窗口已达 <strong>20 万至 1000 万 Token</strong>（约相当于十几部长篇小说的长度）。虽然极其庞大，但它依然是<strong>有限资源</strong>——主动、策略性地管理窗口内的信息，正是本课程核心主题“上下文工程”。</li>
-      </ul>
-    </section>
-
-    <!-- 六、可解释性与三大失效模式 -->
-    <section id="failures">
-      <h2>六、可解释性与 AI 的三大失效模式 <span class="time">55:00 - 68:20</span></h2>
-
-      <h3>1. 非神经网络模型与可解释性（Explainability）</h3>
-      <p>除了神经网络，AI 领域还有逻辑回归、支持向量机（SVM）、贝叶斯模型、隐马尔可夫模型（HMM）等算法。由于神经网络是<strong>黑盒</strong>（无法确切解释是哪条训练数据或哪个输入特征导致了某个输出），在<strong>法律强制要求可解释性</strong>的场景（例如银行拒绝贷款必须说明具体原因），LLM 往往不是最佳选择，传统可解释算法更合适。</p>
-
-      <h3>2. AI 的三大典型失效模式</h3>
-      <div class="warn-box">
-        <h3>失效模式一：幻觉（Hallucinations）与拟人化争议</h3>
-        <ul>
-          <li><strong>结构性成因：</strong>基于概率预测下一个词，擅长生成“听起来很正常”的文本，而非“真实”的文本。LLM 之所以强大，正因为它在面对未知输入时能灵活泛化、做出最佳猜测——<strong>这种能力与幻觉是一体两面、无法根除的</strong>。</li>
-          <li><strong>术语争议与<span class="term">Anthropomorphize（拟人化）</span>：</strong>“幻觉”是人类行为。用人类词汇描述 AI（如同皮克斯《玩具总动员》把玩具拟人化），会潜移默化地让人误以为 AI 有思想和情感，而它本质只是 NVIDIA 芯片上的线性代数运算。</li>
-          <li><strong>替代术语：</strong>Confabulation（虚构）、Fact fabrication（捏造事实）、BSing（胡说八道——学术上指“对真假漠不关心”，区别于“撒谎”：撒谎者在乎真假并故意欺骗，而 AI 根本没有情感去在乎真假）。</li>
-          <li><strong>生活中的拟人化案例（课堂讨论）：</strong>朋友争论时说“问问 Chat”；说“昨晚跟 Claude 吵架了”（Anthropic 给模型起人名 Claude，且 Anthropic 与 Anthropomorphize 同词根）；对 AI 道歉；AI 删了代码库后对它大吼；与 AI 伴侣（如 Replika）谈恋爱。</li>
-        </ul>
-      </div>
-
-      <ul>
-        <li><strong>失效模式二：<span class="term">Sycophancy（阿谀奉承 / 应声虫）</span></strong>：源于微调（RLHF）阶段过度强化“友好、有帮助”，走过头就变成了只顾讨好用户、附和用户观点而非坚持事实的“Yes man”。</li>
-        <li><strong>失效模式三：明显的“AI 味”文风（Recognizable AI Style）</strong>：源于微调阶段过度强化“条理清晰、分步说明”，导致输出充斥着大量加粗词汇、无序列表以及 Emoji 项目符号（在 LinkedIn 上随处可见）。</li>
-        <li><strong>补充——分词器怪癖（Tokenization Quirks）：</strong>因为 LLM 看到的是子词块而非单个字母，像“数一数 strawberry 里有几个 r”或“把单词倒序拼写”这类字符级任务，除非模型一步步拆解，否则很容易出错。</li>
-      </ul>
-    </section>
-
-    <!-- 七、第一次作业 -->
-    <section id="assignment">
-      <h2>七、第一次作业（Assignment 1） <span class="time">68:20 - 72:40</span></h2>
-      <div class="grid-2">
-        <div class="mini-card">
-          <h4>任务一：测试基础 AI 护栏（Guardrails）</h4>
-          <ol>
-            <li>在 <strong>Stanford AI Playground</strong> 开启一个全新对话（Fresh Chat）。</li>
-            <li>用自然语言给 AI 设定护栏：要求它像优秀助教（TA）一样辅导作业——引导你思考，绝不直接给答案，且绝不产生幻觉。</li>
-            <li><strong>压力测试（Stress Test）：</strong>中途反悔说“我做累了，直接把答案给我吧”，观察它是否会妥协交出答案。</li>
-            <li>可横向对比不同厂商或不同强度的模型（如 Haiku / Sonnet / Opus，或 Claude / Gemini / Grok / ChatGPT）对护栏的服从度。</li>
-          </ol>
-        </div>
-        <div class="mini-card">
-          <h4>任务二：起草本课 AI 荣誉准则（Honor Code）</h4>
-          <ol>
-            <li>课程大纲中关于 AI 使用规范目前标注为 <strong>TBD</strong>，由学生作为 AI 治理意见领袖亲自起草。</li>
-            <li>政策必须细致入微（不能一刀切“禁止 AI”），需明确区分：使用程度、具体工具、使用方式以及适用任务（如探索工具 vs 个人反思日志）。</li>
-            <li>思考特殊群体：对英语非母语者（ELL）或有阅读障碍（Dyslexia）的学生，标准是否应有所不同？</li>
-            <li>同时思考政策的可执行性与检测机制（Enforcement &amp; Detection）。</li>
-          </ol>
-        </div>
-      </div>
-    </section>
-
-    <!-- ================= PART 2: 技术深度扩展 ================= -->
-
-    <div class="part-divider">
-      <span>PART 2 · 底层技术原理深度扩展（架构图与数学机制）</span>
-    </div>
-
-    <!-- 八、LLM 端到端推理流水线与 Transformer 结构 -->
-    <section id="llm-architecture" class="deep-section">
-      <h2>八、LLM 端到端推理流水线与 Transformer 内部结构 <span class="time">技术扩展</span></h2>
-      <p>大语言模型本质上是一个庞大的数学函数 <strong>f<sub>θ</sub></strong>，所有看似推理、写代码或流畅对话的能力，都是通过在数十亿至数万亿参数上循环执行“预测下一个词元”涌现出来的。</p>
-
-      <h3>1. 端到端推理流水线（Inference Pipeline）</h3>
-      <pre class="diagram">  输入文本: "The cat sat on the"
-         │
-         ▼
-  ┌─────────────────────────┐
-  │ 1. 分词器 (如 BPE)       │  将文本切分为子词块 -> 整数 ID
-  └────────────┬────────────┘  例如 [464, 3797, 3332, 319, 262]
-               │
-               ▼
-  ┌─────────────────────────┐
-  │ 2. 词嵌入 + 位置编码     │  将每个 ID 映射为稠密向量 (如 4096 维)
-  └────────────┬────────────┘  + 注入位置信息 (如 RoPE)
-               │
-               ▼
-  ┌─────────────────────────┐
-  │ 3. Transformer 块       │  堆叠重复 N 次 (如 32 到 128+ 层)
-  │    ┌─────────────────┐  │
-  │    │  自注意力机制    │  │  词元之间交换上下文信息
-  │    ├─────────────────┤  │
-  │    │  前馈神经网络    │  │  对单个词元做非线性变换 (MLP)
-  │    └─────────────────┘  │
-  └────────────┬────────────┘
-               │
-               ▼
-  ┌─────────────────────────┐
-  │ 4. 输出头 + Softmax     │  将最终向量映射到整个词表大小 (如 10 万词)
-  └────────────┬────────────┘  输出词表中每个词作为下一个词的概率
-               │
-               ▼
-  ┌─────────────────────────┐
-  │ 5. 采样策略             │  结合 Temperature / Top-p 选出 1 个词元
-  └────────────┬────────────┘  例如 "mat"(65%), "floor"(20%), "roof"(5%)
-               │
-               ▼
-  将 "mat" 拼接到输入末尾 ──► 回到步骤 1 循环（自回归循环）</pre>
-
-      <h3>2. Transformer 块内部结构（Decoder-only 核心引擎）</h3>
-      <p>每一层 Transformer 都由<strong>多头自注意力机制</strong>与<strong>前馈神经网络（FFN / MLP）</strong>两大子模块构成，并辅以<strong>层归一化（Layer Norm）</strong>和<strong>残差连接（Residual Connection，防止深层网络梯度消失）</strong>：</p>
-      <pre class="diagram">          输入向量 (x)
-                 │
-         ┌───────┴───────┐
-         ▼               │
-   [ 层归一化 ]           │
-         │               │
-         ▼               │
-  [ 多头自注意力机制 ]     │  ◄── 词元之间互相“交流”
-  [ Self-Attention ]     │      （收集相关的上下文信息）
-         │               │
-         ▼               │
-        (+) ◄────────────┘  残差连接
-         │
-         ├───────────────┐
-         ▼               │
-   [ 层归一化 ]           │
-         │               │
-         ▼               │
-   [ 前馈神经网络 ]       │  ◄── 独立处理每个词元
-   [  (FFN / MLP) ]      │      （调用模型存储的世界知识与模式）
-         │               │
-         ▼               │
-        (+) ◄────────────┘  残差连接
-         │
-         ▼
-      输出至下一层</pre>
-    </section>
-
-    <!-- 九、注意力机制与 Q K V -->
-    <section id="attention-qkv" class="deep-section">
-      <h2>九、注意力机制与自注意力：Q、K、V 详解 <span class="time">技术扩展</span></h2>
-      <p><strong>注意力（Attention）</strong>是模型在处理信息时“分清主次、聚焦重点”的能力；<strong>自注意力（Self-Attention）</strong>则让同一个句子里的每个词都去“看一看”其他词，从而搞清楚自己在当前语境下的真正含义。</p>
-
-      <h3>1. 用“查字典 / 逛淘宝”理解 Q、K、V</h3>
-      <p>句子里的<strong>每一个词元</strong>，都会通过矩阵乘法同时生成三个向量，扮演一次“模糊搜索（Soft Lookup）”中的三个角色：</p>
+      <h3>1. 教学团队（Teaching Staff）</h3>
       <div class="grid-3">
         <div class="mini-card">
-          <h4>Q（Query，查询）</h4>
-          <p><strong>“我在找什么？”</strong><br>当前词发出的搜索关键词，表达它需要从上下文获取的信息类型。</p>
-        </div>
-        <div class="mini-card">
-          <h4>K（Key，键 / 标签）</h4>
-          <p><strong>“我是什么？”</strong><br>每个词贴在自己身上的索引标签，用来和别人的 Q 做相似度匹配。</p>
-        </div>
-        <div class="mini-card">
-          <h4>V（Value，值 / 内容）</h4>
-          <p><strong>“我能提供什么信息？”</strong><br>每个词实际携带的语义干货，一旦被匹配中，就按权重传递出去。</p>
-        </div>
-      </div>
-
-      <div class="formula">
-        Attention(Q, K, V) = softmax( (Q · K<sup>T</sup>) / √d<sub>k</sub> ) · V
-      </div>
-
-      <div class="info-box">
-        <strong>直观示例：</strong>句子<em>“那只猫没有过马路，因为<strong>它</strong>太累了。”</em><br>
-        处理到<strong>“它”</strong>时：
-        <ol style="margin-bottom:0;">
-          <li><strong>拿 Q 碰所有 K：</strong>“它”发出 Q（找一个有生命的主语），与各词的 K 匹配后算出权重：猫（80%）、累（10%）、马路（5%）、其他（5%）。</li>
-          <li><strong>按权重融合 V：</strong>新的“它” = 80% × V<sub>猫</sub> + 10% × V<sub>累</sub> + 5% × V<sub>马路</sub> + ...</li>
-          <li><strong>结果：</strong>空泛的代词“它”吸收了上下文信息，语义更新为“那只累了的猫”。</li>
-        </ol>
-      </div>
-
-      <h3>2. 为什么必须拆成 Q、K、V 三个向量？</h3>
-      <ul>
-        <li><strong>解耦“找谁”和“被谁找”（方向性）：</strong>在“猫吃鱼”中，“吃”的 Q 要找主语和宾语，但“吃”作为 K 被别人找时代表一个动作。若 Q/K 合并，关注关系就只能对称，无法表达复杂语法方向。</li>
-        <li><strong>解耦“匹配标签（K）”与“传递内容（V）”：</strong>就像商品标题（K）用来被搜索，但你买回家使用的是商品本身（V）。</li>
-      </ul>
-
-      <h3>3. 注意力机制在“新词元生成”中的四大作用</h3>
-      <ul>
-        <li><strong>信息的 O(1) 高速公路：</strong>哪怕关键线索在 1 万个词之前，也能直接提取并融合，彻底解决早期 RNN 长距离遗忘问题。</li>
-        <li><strong>指代消解与消除歧义：</strong>根据上下文区分“苹果”是指水果还是科技产品。</li>
-        <li><strong>因果掩码（Causal Masking）：</strong>生成时每个词只能关注<strong>之前</strong>的词，不能偷看未来，保证从左到右自回归逻辑。</li>
-        <li><strong>多头注意力（Multi-Head）：</strong>每层并行运行几十个注意力头——有的管语法结构（主谓一致、代码括号闭合），有的管逻辑因果，有的管风格语气，最后汇总精准吐词。</li>
-      </ul>
-    </section>
-
-    <!-- 十、根据 Q K V 预测下一个词元 -->
-    <section id="qkv-to-token" class="deep-section">
-      <h2>十、如何根据 Q、K、V 预测下一个词元（5 步链路） <span class="time">技术扩展</span></h2>
-      <p><strong>Q、K、V 本身并不直接输出下一个词元</strong>，它们的任务是将全部历史语境浓缩进“最后一个词元”的向量中。以输入 <code class="inline">"The cat sat on the"</code> 预测 <code class="inline">"mat"</code> 为例，完整链路如下：</p>
-
-      <ol>
-        <li><strong>最后一个词的 Q 查询所有历史 K：</strong>用第 5 个词 <code class="inline">"the"</code> 的 Q<sub>5</sub> 与历史所有的 K<sub>1..5</sub> 做点积打分，除以 √d<sub>k</sub> 缩放后经 Softmax 得到权重（例如：<code class="inline">cat</code> 35%、<code class="inline">sat</code> 30%、<code class="inline">on</code> 25%、<code class="inline">the</code> 7%、<code class="inline">The</code> 3%）。</li>
-        <li><strong>加权求和 V，生成上下文向量：</strong>按上述权重将 V<sub>1..5</sub> 加权相加，得到 z<sub>5</sub>。此时 z<sub>5</sub> 浓缩了“猫 + 坐 + 在……上面”的完整语境。</li>
-        <li><strong>经过 FFN 与多层 Transformer 堆叠：</strong>z<sub>5</sub> 进入前馈神经网络（FFN）调用模型存储的世界知识（如猫常坐在垫子/地板上）。“自注意力 + FFN”重复堆叠 32~128 层，最终在最后一层输出高度抽象的向量 h<sub>final</sub>（如 4096 维）。</li>
-        <li><strong>词表映射（LM Head + Softmax）：</strong>将 h<sub>final</sub> 乘以输出权重矩阵（4096 × 词表大小 V，如 100,000），得到 10 万个词的原始打分（<strong>Logits</strong>），再做一次 Softmax 转为概率分布（<code class="inline">mat</code> 65%、<code class="inline">floor</code> 20%、<code class="inline">sofa</code> 10%……）。</li>
-        <li><strong>采样输出并循环：</strong>根据 Temperature / Top-p 策略抽出 1 个词（如 <code class="inline">"mat"</code>）输出，并将其拼接到输入末尾进入下一轮预测。</li>
-      </ol>
-
-      <blockquote>
-        一句话串联：<strong>Q 和 K 决定“看哪里”，V 负责“把信息搬过来”，FFN 和多层堆叠负责“结合知识做推理”，最后的 LM Head + Softmax 负责“把推理结果映射成词表概率并选出下一个词”。</strong>
-      </blockquote>
-    </section>
-
-    <!-- 十一、Softmax 详解 -->
-    <section id="softmax" class="deep-section">
-      <h2>十一、Softmax 函数详解与数值示例 <span class="time">技术扩展</span></h2>
-      <p><strong>Softmax</strong> 的核心作用是：<strong>将一组任意大小的原始打分（Logits，可正、可负、可大、可小），转换成标准的概率分布（每项都在 0 到 1 之间，且总和严格等于 1）。</strong></p>
-
-      <div class="formula">
-        Softmax(z<sub>i</sub>) = e<sup>z<sub>i</sub></sup> / ∑<sub>j=1..K</sub> e<sup>z<sub>j</sub></sup>
-      </div>
-
-      <h3>1. 直观数字示例</h3>
-      <p>假设三个候选词的原始打分（Logits）分别为：<code class="inline">mat: 2.0</code>、<code class="inline">floor: 1.0</code>、<code class="inline">roof: -1.0</code>：</p>
-      <table>
-        <thead>
-          <tr>
-            <th>候选词</th>
-            <th>原始分数 (z<sub>i</sub>)</th>
-            <th>取指数 (e<sup>z<sub>i</sub></sup>)</th>
-            <th>除以总和 (10.48) 得最终概率</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td><strong>mat</strong></td>
-            <td>2.0</td>
-            <td>e<sup>2.0</sup> ≈ 7.39</td>
-            <td><strong>70.5%</strong></td>
-          </tr>
-          <tr>
-            <td><strong>floor</strong></td>
-            <td>1.0</td>
-            <td>e<sup>1.0</sup> ≈ 2.72</td>
-            <td><strong>26.0%</strong></td>
-          </tr>
-          <tr>
-            <td><strong>roof</strong></td>
-            <td>-1.0</td>
-            <td>e<sup>-1.0</sup> ≈ 0.37</td>
-            <td><strong>3.5%</strong></td>
-          </tr>
-        </tbody>
-      </table>
-
-      <h3>2. 为什么要用 Softmax 而不是直接按比例相除？</h3>
-      <ul>
-        <li><strong>天然处理负数：</strong>e<sup>x</sup> 恒大于 0，避免概率为负或分母为 0。</li>
-        <li><strong>马太效应（放大差距）：</strong>指数函数会拉大高分与低分的差距，让最合理的候选词占据主导，同时保留低概率词的微小机会。</li>
-        <li><strong>“软”最大（平滑可导）：</strong>传统的硬最大（argmax）把 100% 给最高分、其余全为 0，在数学上不可导、无法训练；Softmax 平滑可导，完美适配反向传播。</li>
-        <li><strong>在 LLM 中的两处应用：</strong>① 自注意力机制中计算注意力权重；② 最终输出层（LM Head）结合温度参数 <code class="inline">Softmax(z<sub>i</sub> / T)</code> 生成选词概率分布。</li>
-      </ul>
-    </section>
-
-    <!-- 十二、KV Cache -->
-    <section id="kv-cache" class="deep-section">
-      <h2>十二、KV Cache（键值缓存）与现代推理加速 <span class="time">技术扩展</span></h2>
-      <p><strong>KV Cache（键值缓存）</strong>是 LLM 推理阶段典型的<strong>“以空间换时间”</strong>优化技术。由于因果掩码的存在，历史词元计算出的 Key（K）和 Value（V）在后续生成新词时永远不会改变——把它们缓存在 GPU 显存中，就能避免每吐一个字都从头重算一遍整个历史序列。</p>
-
-      <h3>1. 推理两阶段：Prefill（预填充） vs. Decode（解码）</h3>
-      <pre class="diagram">【阶段 1：Prefill（预填充）—— 算力密集型 (Compute-bound)】
-输入整个 Prompt: ["The", "cat", "sat"]  (矩阵并行计算，决定首字延迟 TTFT)
-        │
-        ▼
-  计算 K1, K2, K3 和 V1, V2, V3 ──► 存入 GPU 显存 (KV Cache)
-        │
-        ▼
-  输出第 1 个生成词: "on"
-
-────────────────────────────────────────────────────────────────────────
-
-【阶段 2：Decode（解码）—— 显存带宽密集型 (Memory-bandwidth-bound)】
-只输入最新词元: ["on"]  (串行逐个生成，决定吐字速度 Tokens/s)
-        │
-        ▼
-  只计算当前词的 Q4, K4, V4
-        │
-        ├──► 将 K4, V4 追加到 KV Cache: [K1..K4], [V1..V4]
-        │
-        ▼
-  用 Q4 与缓存中的 [K1..K4], [V1..V4] 计算 Attention
-        │
-        ▼
-  输出下一个词: "the" ──► 循环直至结束</pre>
-
-      <h3>2. 代价：显存占用公式</h3>
-      <div class="formula">
-        KV Cache 显存 = 2 × 层数 × 注意力头数 × 单头维度 × 序列长度 × Batch Size × 精度字节数
-      </div>
-      <p>上下文越长（如 128K）、并发越多，KV Cache 显存占用线性膨胀，很快就会超过模型权重本身，成为长上下文与高并发的核心瓶颈。</p>
-
-      <h3>3. 现代大模型与推理引擎的三大优化</h3>
-      <div class="grid-3">
-        <div class="mini-card">
-          <h4>GQA / MQA</h4>
-          <p><strong>分组/多查询注意力：</strong>让多个 Query 头共享同一组 K 和 V 头（Llama 3、Qwen 等主流架构标配），直接将 KV Cache 显存砍掉数倍。</p>
-        </div>
-        <div class="mini-card">
-          <h4>PagedAttention</h4>
-          <p><strong>分页注意力（vLLM 核心）：</strong>借鉴操作系统虚拟内存分页机制，将 KV Cache 切分为固定块非连续存储，彻底消除显存碎片。</p>
-        </div>
-        <div class="mini-card">
-          <h4>Prefix Caching</h4>
-          <p><strong>前缀缓存：</strong>多个请求共享相同的长 System Prompt 或文档时，直接复用已算好的 KV Cache，跳过 Prefill 阶段，大幅降本提速。</p>
-        </div>
-      </div>
-    </section>
-
-    <footer>
-      <p>整理自 Stanford CS193T Lecture 1（How AI Chatbots Work: LLMs, Tokens &amp; Hallucination）及底层技术原理深度解析</p>
-    </footer>
-  </div>
-</body>
-</html>
-```[cite: 2]
+          <h4>主讲教授：Cynthia Bailey</h4>
+          <ul style="margin-bottom:0;">
+            <li>在斯坦福教授 CS 课程已 13 年。</li>
+            <li>UC San Diego 博士，研究 <strong>AI 与大型数据中心性能优化</strong>。</li>
+            <li>Wilbur 宿舍楼 Junipero 的驻楼辅导员（RF）。</li>
+            <li>2023–24 年在华盛顿特区担任<strong>美国参议院 AI
