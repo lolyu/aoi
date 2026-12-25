@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Stanford CS193T Lecture 04：Guest Speakers Panel（人文、法律与生物工程的 AI 实战）</title>
+  <style>
+    :root {
+      --bg: #f5f7fa;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --primary: #8c1515; /* Stanford Cardinal Red */
+      --primary-light: #fdf2f2;
+      --accent: #006cb8;
+      --accent-light: #eff6ff;
+      --green: #166534;
+      --green-bg: #f0fdf4;
+      --green-border: #86efac;
+      --warn-bg: #fffbeb;
+      --warn-border: #d97706;
+      --purple: #6b21a8;
+      --purple-bg: #faf5ff;
+      --purple-border: #d8b4fe;
+      --border: #e5e7eb;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.82;
+      padding: 2rem 1rem 4rem;
+    }
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+    }
+    header {
+      text-align: center;
+      margin-bottom: 2rem;
+      padding: 2.6rem 2rem;
+      background: var(--card);
+      border-radius: 12px;
+      border-top: 6px solid var(--primary);
+      box-shadow: 0 4px 18px rgba(0,0,0,0.05);
+    }
+    header .badge {
+      display: inline-block;
+      background: var(--primary-light);
+      color: var(--primary);
+      font-size: 0.85rem;
+      font-weight: 700;
+      padding: 0.25rem 0.85rem;
+      border-radius: 20px;
+      margin-bottom: 0.8rem;
+      letter-spacing: 0.5px;
+    }
+    header h1 {
+      font-size: 2rem;
+      color: #111827;
+      margin-bottom: 0.6rem;
+    }
+    header .subtitle {
+      color: var(--muted);
+      font-size: 1rem;
+    }
+    .toc {
+      background: var(--card);
+      padding: 1.5rem 2rem;
+      border-radius: 10px;
+      margin-bottom: 2rem;
+      border: 1px solid var(--border);
+    }
+    .toc h2 {
+      font-size: 1.12rem;
+      color: var(--primary);
+      border: none;
+      padding: 0;
+      margin-bottom: 0.8rem;
+    }
+    .toc ul {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 0.5rem 1.5rem;
+      list-style: none;
+      margin: 0;
+    }
+    .toc a {
+      color: var(--text);
+      text-decoration: none;
+      font-weight: 500;
+    }
+    .toc a:hover {
+      color: var(--primary);
+      text-decoration: underline;
+    }
+    section {
+      background: var(--card);
+      padding: 2.1rem 2.3rem;
+      border-radius: 12px;
+      margin-bottom: 2rem;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.03);
+      border: 1px solid var(--border);
+    }
+    h2 {
+      font-size: 1.48rem;
+      color: var(--primary);
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 0.55rem;
+      margin-bottom: 1.3rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+    h2 .time {
+      font-size: 0.85rem;
+      color: var(--muted);
+      font-weight: normal;
+      background: #f3f4f6;
+      padding: 0.15rem 0.65rem;
+      border-radius: 20px;
+    }
+    h3 {
+      font-size: 1.14rem;
+      color: #111827;
+      margin: 1.5rem 0 0.65rem;
+      border-left: 3.5px solid var(--accent);
+      padding-left: 0.65rem;
+    }
+    p { margin-bottom: 0.9rem; }
+    ul, ol { margin: 0.5rem 0 1.1rem 1.6rem; }
+    li { margin-bottom: 0.5rem; }
+    .term {
+      color: var(--accent);
+      font-weight: 700;
+      background: var(--accent-light);
+      padding: 0.05rem 0.4rem;
+      border-radius: 4px;
+    }
+    code.inline {
+      font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+      background: #f1f5f9;
+      color: #0f172a;
+      padding: 0.1rem 0.4rem;
+      border-radius: 4px;
+      font-size: 0.9em;
+    }
+    .figure-box {
+      background: #ffffff;
+      border: 1px solid #dbe2ea;
+      border-radius: 10px;
+      padding: 1.2rem 1rem 0.9rem;
+      margin: 1.3rem 0 1.5rem;
+      text-align: center;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+    }
+    .figure-box svg {
+      width: 100%;
+      height: auto;
+      max-width: 860px;
+      display: block;
+      margin: 0 auto;
+    }
+    .figure-caption {
+      font-size: 0.86rem;
+      color: var(--muted);
+      margin-top: 0.7rem;
+      padding-top: 0.5rem;
+      border-top: 1px dashed #e5e7eb;
+    }
+    blockquote {
+      background: var(--primary-light);
+      border-left: 4px solid var(--primary);
+      padding: 1rem 1.3rem;
+      margin: 1.2rem 0;
+      border-radius: 0 8px 8px 0;
+      color: #450a0a;
+      font-weight: 500;
+    }
+    blockquote .author {
+      display: block;
+      margin-top: 0.35rem;
+      font-size: 0.9rem;
+      font-weight: normal;
+      color: #7f1d1d;
+    }
+    .info-box {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-left: 4px solid var(--accent);
+      border-radius: 6px;
+      padding: 1rem 1.3rem;
+      margin: 1rem 0 1.2rem;
+      font-size: 0.96rem;
+    }
+    .prompt-box {
+      background: var(--green-bg);
+      border: 1px solid var(--green-border);
+      border-left: 4px solid var(--green);
+      border-radius: 6px;
+      padding: 1rem 1.3rem;
+      margin: 1rem 0 1.2rem;
+      font-size: 0.95rem;
+      color: #14532d;
+    }
+    .prompt-box strong.label {
+      display: block;
+      margin-bottom: 0.35rem;
+      color: var(--green);
+    }
+    .warn-box {
+      background: var(--warn-bg);
+      border: 1px dashed var(--warn-border);
+      border-radius: 8px;
+      padding: 1.2rem 1.4rem;
+      margin: 1.2rem 0;
+    }
+    .warn-box h3 {
+      margin-top: 0;
+      border-left: none;
+      padding-left: 0;
+      color: #b45309;
+    }
+    .speaker-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1rem;
+      margin: 1rem 0 1.4rem;
+    }
+    .speaker-card {
+      background: #f9fafb;
+      border: 1px solid var(--border);
+      border-top: 4px solid var(--primary);
+      border-radius: 8px;
+      padding: 1.2rem 1.3rem;
+    }
+    .speaker-card.law { border-top-color: var(--accent); }
+    .speaker-card.bio { border-top-color: var(--green); }
+    .speaker-card .role {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 0.6rem;
+      font-weight: 600;
+    }
+    .speaker-card h4 {
+      font-size: 1.12rem;
+      color: #111827;
+      margin-bottom: 0.2rem;
+    }
+    .speaker-card p {
+      font-size: 0.93rem;
+      margin-bottom: 0;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 1rem;
+      margin: 1rem 0;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 1rem;
+      margin: 1rem 0;
+    }
+    .mini-card {
+      background: #f9fafb;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1.15rem 1.3rem;
+    }
+    .mini-card h4 {
+      color: var(--primary);
+      margin-bottom: 0.45rem;
+      font-size: 1.02rem;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 1rem 0 1.2rem;
+      font-size: 0.95rem;
+    }
+    th, td {
+      border: 1px solid var(--border);
+      padding: 0.75rem 1rem;
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      background: var(--primary-light);
+      color: var(--primary);
+      white-space: nowrap;
+    }
+    .qa-item {
+      border-left: 3px solid var(--purple);
+      background: var(--purple-bg);
+      padding: 1rem 1.25rem;
+      border-radius: 0 8px 8px 0;
+      margin-bottom: 1.1rem;
+    }
+    .qa-item .q {
+      font-weight: 700;
+      color: var(--purple);
+      margin-bottom: 0.5rem;
+    }
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-top: 2rem;
+    }
+    @media (max-width: 640px) {
+      section { padding: 1.4rem 1.1rem; }
+      header h1 { font-size: 1.6rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="badge">Stanford CS193T · Lecture 04 · Guest Speakers Panel</div>
+      <h1>科研中的 AI：人文、法律与生物工程跨学科圆桌</h1>
+      <p class="subtitle">融合官方 PPT 嘉宾简介与 71 分钟完整课堂圆桌实录 · 风格与意义、隐性知识、全细胞模拟、透明规范与防技能退化</p>
+    </header>
+
+    <nav class="toc">
+      <h2>课程目录</h2>
+      <ul>
+        <li><a href="#speakers">I. 三位嘉宾背景与跨学科全景</a></li>
+        <li><a href="#mark">II. Mark Algee-Hewitt：人文、风格与意义</a></li>
+        <li><a href="#megan">III. Megan Ma：法律 AI、评估与隐性知识</a></li>
+        <li><a href="#markus">IV. Markus Covert：人工生命与四大终极追问</a></li>
+        <li><a href="#panel">V. 圆桌深度讨论：未来、道德与社区规范</a></li>
+        <li><a href="#qa">VI. 观众问答：核心能力与“自己举铁”的边界</a></li>
+        <li><a href="#summary">VII. 全课跨学科金句与速查表</a></li>
+      </ul>
+    </nav>
+
+    <!-- I. 嘉宾简介 -->
+    <section id="speakers">
+      <h2>I. 三位嘉宾背景与跨学科全景 <span class="time">Slides 1–4 · 00:00 - 01:01</span></h2>
+      <p>本节课由 Cynthia Bailey 主持，邀请来自斯坦福校园三个截然不同角落的学者——<strong>英语与数字人文、法学院、生物工程系</strong>——分享他们在前沿学术研究中如何应用、反思与规范 AI。</p>
+
+      <div class="speaker-grid">
+        <div class="speaker-card">
+          <h4>Mark Algee-Hewitt</h4>
+          <div class="role">英语系教授 · Stanford Literary Lab &amp; CESTA 主任</div>
+          <p>数字人文（Digital Humanities）学者，结合批判性与定量方法研究 18–19 世纪文学与美学哲学。主导悬疑文学、美国文学种族化语言史及 OECD 反贿赂公约报告分析等大型语料库项目。</p>
+        </div>
+        <div class="speaker-card law">
+          <h4>Megan Ma</h4>
+          <div class="role">斯坦福法学院 LIFT Lab 执行主任 · 计算法学讲师</div>
+          <p>巴黎政治学院法学博士（曾任剑桥与哈佛法学院访问学者）。专注生成式 AI 在大型律所与企业法务中的人机协作、法律服务评估以及面向未来的法律教育与模拟训练。</p>
+        </div>
+        <div class="speaker-card bio">
+          <h4>Markus Covert</h4>
+          <div class="role">生物工程系教授兼系主任（Chair of Bioengineering）</div>
+          <p>专注构建复杂生物过程（代谢、调控、信号网络及细胞间互作）的计算模型并指导实验；当前研究与肿瘤进展及化疗耐药相关的 NF-κB 转录因子动态行为。</p>
+        </div>
+      </div>
+
+      <div class="figure-box">
+        <svg viewBox="0 0 860 190" xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, sans-serif">
+          <!-- Left: Humanities -->
+          <rect x="20" y="18" width="250" height="154" rx="10" fill="#fdf2f2" stroke="#8c1515" stroke-width="2"/>
+          <text x="145" y="45" text-anchor="middle" font-size="14" font-weight="700" fill="#8c1515">人文与文学 (Mark)</text>
+          <text x="145" y="70" text-anchor="middle" font-size="12" fill="#450a0a">核心载体：文字创造意义</text>
+          <text x="145" y="94" text-anchor="middle" font-size="11.5" fill="#7f1d1d">• AI 是工具也是分析对象</text>
+          <text x="145" y="116" text-anchor="middle" font-size="11.5" fill="#7f1d1d">• 实证：风格迁移改变意义</text>
+          <text x="145" y="138" text-anchor="middle" font-size="11.5" fill="#7f1d1d">• 守住人类独立诠释与透明</text>
+
+          <!-- Middle: Law -->
+          <rect x="305" y="18" width="250" height="154" rx="10" fill="#eff6ff" stroke="#006cb8" stroke-width="2"/>
+          <text x="430" y="45" text-anchor="middle" font-size="14" font-weight="700" fill="#006cb8">法律与实务 (Megan)</text>
+          <text x="430" y="70" text-anchor="middle" font-size="12" fill="#1e3a8a">核心载体：判断力与隐性知识</text>
+          <text x="430" y="94" text-anchor="middle" font-size="11.5" fill="#1e40af">• 偏好排序胜过死板量表</text>
+          <text x="430" y="116" text-anchor="middle" font-size="11.5" fill="#1e40af">• 模拟取证/谈判补齐新人练手</text>
+          <text x="430" y="138" text-anchor="middle" font-size="11.5" fill="#1e40af">• 苏格拉底导师拆解专家直觉</text>
+
+          <!-- Right: Bioengineering -->
+          <rect x="590" y="18" width="250" height="154" rx="10" fill="#f0fdf4" stroke="#166534" stroke-width="2"/>
+          <text x="715" y="45" text-anchor="middle" font-size="14" font-weight="700" fill="#166534">生物工程与科学 (Markus)</text>
+          <text x="715" y="70" text-anchor="middle" font-size="12" fill="#14532d">核心载体：复杂系统与前沿探索</text>
+          <text x="715" y="94" text-anchor="middle" font-size="11.5" fill="#166534">• 全细胞模拟与人工生命</text>
+          <text x="715" y="116" text-anchor="middle" font-size="11.5" fill="#166534">• 警惕 MIT 报告中的教育反噬</text>
+          <text x="715" y="138" text-anchor="middle" font-size="11.5" fill="#166534">• 省下时间拿去复核与深思</text>
+        </svg>
+        <div class="figure-caption">图 1：CS193T Lecture 04 三大跨学科视角与核心关切全景</div>
+      </div>
+    </section>
+
+    <!-- II. Mark Algee-Hewitt -->
+    <section id="mark">
+      <h2>II. Mark Algee-Hewitt：人文学科中的 AI、风格与意义 <span class="time">01:01 - 08:58</span></h2>
+
+      <h3>1. 规模化阅读（Reading at Scale）与 AI 的“中间层”定位</h3>
+      <ul>
+        <li><strong>研究范式：</strong>把数据科学引入人文学科——既可以扫描成千上万部文本寻找机器可识别的模式（或用 GIS 地图、书信网络分析历史），也可以沿着人类无法直接感知的维度深度剖析单部小说（例如训练一个识别除该书自身体裁外所有体裁的模型来透视文本）。</li>
+        <li><strong>AI 在人文流程中的位置：</strong>机器学习在分析管线中不可或缺，但生成式 AI 与人文研究存在微妙张力。Mark 强调必须将 AI 严格置于<strong>“强统计基础”与“人类主导的文学诠释”之间的中间层（Middle Layer）</strong>——AI 既是研究方法（Method），也是需要被审视的分析对象（Object of Analysis）。</li>
+      </ul>
+
+      <h3>2. 代表项目：<em>Style in the Age of AI</em>（AI 时代的风格与意义）</h3>
+      <p>自然科学研究通过<strong>数字与数据</strong>建构意义，而人文学科通过<strong>文字</strong>建构意义。当生成式 AI 的“AI 味”渗入人类写作时，受损的仅仅是表面文采，还是连带改变了我们表达的<strong>意义（Meaning）</strong>？</p>
+
+      <div class="info-box">
+        <strong>实验设计（试点 2,000 篇论文，正扩展至跨 18 个学科的 10,000 篇样本）：</strong>
+        <ol style="margin:0.5rem 0 0 1.4rem;">
+          <li><strong>主题分布（Aboutness）：</strong>用主题模型与 T-SNE 可视化论文内容词，发现<strong>哲学（Philosophy）</strong>与<strong>计算机科学（CS）</strong>在语义空间中相距最远。</li>
+          <li><strong>学科固有风格（Style）：</strong>剥离所有主题内容词，仅用语法、句长、命名实体数量等纯风格特征做分类，准确率达 <strong>43%</strong>（随机猜测仅 5%）——证明“人类学家确实写得像人类学家”，每个学科都有独特的写作风格。</li>
+          <li><strong>LLM 风格迁移测试（Style Transfer）：</strong>用本地 LLM 将哲学论文改写为 CS 论文的风格，然后丢进<strong>只看内容词、不看语法的主题模型</strong>重新测算位置。</li>
+        </ol>
+      </div>
+
+      <blockquote>
+        <strong>核心发现：</strong>在纯内容词空间里，被 LLM 改写成 CS 风格的哲学论文，实质性地从“哲学阵营”向“计算机科学阵营”发生了清晰且有意义的偏移。<strong>计算证据表明：风格与意义不可分割——改变了怎么写，你就改变了写什么。</strong>
+      </blockquote>
+    </section>
+
+    <!-- III. Megan Ma -->
+    <section id="megan">
+      <h2>III. Megan Ma：法律 AI、评估、模拟训练与隐性知识 <span class="time">08:58 - 17:58</span></h2>
+      <p>法律服务在经济学中属于典型的 <span class="term">Credence Good（信任品）</span>——客户即使买单后也未必完全清楚服务质量的高低，律师工作背后常带有某种“炼金术（Alchemy）”色彩。斯坦福法学院 <strong>LIFT Lab</strong> 围绕四大支柱展开研究：</p>
+
+      <div class="grid-2">
+        <div class="mini-card">
+          <h4>1. 评估体系：<em>Judgment Bench</em></h4>
+          <p>法律是缺乏唯一标准答案的<strong>高判断力领域（Judgment-rich domain）</strong>。实验室对比发现：在评估法律文书质量时，<strong>偏好排序（Preference Rankings，两份方案选更优）的表现远超传统的评分量表（Rubrics）</strong>，因为律师的直觉极其敏锐。团队正探索如何从海量偏好数据中反向归纳出用于模型后训练的 Rubrics。</p>
+        </div>
+        <div class="mini-card">
+          <h4>2. 服务交付与商业模式冲击</h4>
+          <p>大型律所高度依赖<strong>按小时计费（Billable Hour）</strong>，当 AI 把 10 小时的活缩减到 2 小时，利润逻辑受到正面冲击。LIFT Lab 正与 <strong>Harvey、Legora</strong> 等法律 AI 厂商合作追踪真实律所的<strong>编辑历史（Edit Histories）</strong>，厘清：AI 产出未经人工修改，究竟是因为 Agent 已足够完美，还是因为这部分工作本就低价值？</p>
+        </div>
+        <div class="mini-card">
+          <h4>3. 法律教育与高风险模拟训练</h4>
+          <p>律所过去靠让初级律师做大量基础实务来“做中学（Learn by doing）”，如今这些练手工作正被 AI 蒸发。LIFT Lab 开发了开源的<strong>多智能体谈判模拟器</strong>与<strong>庭外取证模拟器（Deposition Simulator）</strong>：上传证据即可生成 AI 证人，并按资深诉讼律师总结的 <strong>14 种证人原型</strong>（好斗、回避、健忘等）调节强度，甚至模拟对方律师恶意怪笑干扰等“灾难场景”，让新人在零代价环境中反复演练。</p>
+        </div>
+        <div class="mini-card">
+          <h4>4. 前沿方法：合伙人数字孪生（Partner Personas）</h4>
+          <p>尝试构建资深合伙人的“AI 孪生体”（借鉴 CS 系 Michael Bernstein 的 Simile）。现有最大挑战是 LLM 角色扮演极易滑向<strong>刻板印象与漫画化（Stereotyping &amp; Caricatures）</strong>——比如设为“强硬谈判者”就会全程极端好斗，不懂看场合拿捏分寸。团队正研究通过<strong>数值化引导（Numerical Steering）</strong>实现细粒度人格控制。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- IV. Markus Covert -->
+    <section id="markus">
+      <h2>IV. Markus Covert：人工生命、AI 教育反噬与四大终极追问 <span class="time">17:58 - 25:56</span></h2>
+
+      <h3>1. 从“单基因谬误”到全细胞模拟（Whole-Cell Simulation）</h3>
+      <p>论文里常提“癌症基因”或“阿尔茨海默病基因”，但疗法迟迟未至，因为复杂疾病从来不是单基因问题，而是成百上千个基因、表观遗传与环境因素以反直觉方式耦合的结果。Markus 实验室构建了首个整合全部基因内容、预测细胞表型的计算机全细胞模型（单次细菌细胞分裂模拟即可产生约 1GB 数据），属于<strong>人工生命（Artificial Life）</strong>领域；十多年前团队也率先用深度学习追踪显微镜图像堆栈中的单个细胞行为。</p>
+      <p>在 Google X 担任顾问期间，他与初代 <strong>TPU</strong> 发明者 Jonathan Ross（现任职 NVIDIA）比邻而坐——TPU 速度比当时最快 GPU 快 1000 倍，正是 AlphaGo 击败李世石的幕后关键（否则每步棋需要计算机算上一年）。</p>
+
+      <h3>2. 围绕 AI 的四大核心追问（Obsessions）</h3>
+      <ol>
+        <li><strong>宏大愿景：</strong>借助这项新技术，有哪些过去人类连想都不敢想的大胆目标如今首次成为可能？（如同当年看到诱导多能干细胞 iPSC 与 CRISPR 基因编辑时的震撼）。</li>
+        <li><strong>AI 赋能教育的反噬：</strong>暑期 Markus 与助教用自己编写的教材打造了精美的课程专属 AI 助教，但看到 <strong>MIT 近期关于 AI 与教育的报告</strong>指出：使用此类工具的学生不仅<strong>学得更少、成绩更差，而且更抑郁、孤立和焦虑</strong>。团队最终投票决定<strong>撤回该工具不向学生发布</strong>，避免好心办坏事。</li>
+        <li><strong>文明与人性尊严：</strong>关注新任教皇（New Pope）首封专门探讨 AI 与<strong>“守护人性尊严（Safeguarding the human person）”</strong>的长信，以及与刚会见 Anthropic 高层的梵蒂冈代表 Father Michael Bhagat 的交流：如何用 AI 促进人类繁荣而非异化？</li>
+        <li><strong>效率陷阱与思考时间：</strong>引用 <em>Nature</em> 杂志令他震撼的文章 <em>"Scientists need more time to think"</em>——电子邮件等生产力工具让我们更高效，却剥夺了沉淀、消化与调和矛盾证据的时间。</li>
+      </ol>
+
+      <blockquote>
+        “我们如何用 AI <strong>给科学家更多思考的时间、给医生更多关怀的时间、给学生更多探索的时间、给人类更多彼此连接的时间？</strong>”
+        <span class="author">—— Markus Covert</span>
+      </blockquote>
+    </section>
+
+    <!-- V. 圆桌深度讨论 -->
+    <section id="panel">
+      <h2>V. 圆桌深度讨论：未来预测、道德罗盘与社区规范 <span class="time">25:56 - 54:12</span></h2>
+
+      <h3>话题 1：做科研规划时，如何平衡 AI 当下局限与 5 年后的演进？</h3>
+      <ul>
+        <li><strong>Markus（无限算力思维）：</strong>Google X 给他的最大思维震撼是——<strong>“假设你的算力和内存是无限的，不要按今天的硬件上限去设计研究。”</strong>大胆构想终极目标，等基础设施成熟时正好接上。</li>
+        <li><strong>Mark（锚定“人类”这个常量）：</strong>过去五年的跃迁证明预测 5 年后的大模型纯属徒劳（Fool's game），但房间里有一个变化极慢的常量——<strong>人类自己</strong>。因此应把研究重心放在“人类如何与 AI 交互及其体验演变”上。</li>
+        <li><strong>Megan（用 AI 帮人类反观自己）：</strong>法律科技过去执着于标准化，却解不开律师“我一看就知道好不好”的隐性直觉。LIFT Lab 开发了 <span class="term">The Socratic Mentor（苏格拉底导师）</span>，像严厉的博导一样不断追问资深律师的决策逻辑（有位合伙人笑称自己<em>“像 Costco 烤鸡一样被拆解得干干净净”</em>）。AI 真正的魔力不仅是替人干活，更是<strong>帮助人类厘清自己为什么这么做</strong>。</li>
+      </ul>
+
+      <h3>话题 2：个人道德罗盘 vs. 他人期望错位</h3>
+      <ul>
+        <li><strong>推荐信现场投票（Markus）：</strong>全班绝大多数学生不希望教授用 AI 代写推荐信。Markus 坚持只用 AI 检索学生履历备忘，绝不让它代笔——<strong>使用 AI 的目标不是“省时间（写 100 封流水线推荐信）”，而是“提质量、以人为本（Humans first）”</strong>。</li>
+        <li><strong>律所的“倒挂焦虑”（Megan）：</strong>顶级律所（如 Sullivan &amp; Cromwell 曾发生 7 名律师把关仍漏掉 AI 幻觉引用的丑闻）内部出现奇特倒挂：<strong>合伙人与管理层 AI 使用率最高，年轻律师反而最低</strong>——新人极度害怕踩坑断送前程。因此不能只靠个人摸索道德罗盘，资深者有责任写下透明的使用示范（Soft guide）来引导新人。</li>
+        <li><strong>图灵测试的欺骗基因与“彻底透明”（Mark）：</strong>半个世纪以来的黄金标准“图灵测试”，本质上是一个<strong>以欺骗为核心的测试</strong>（让机器伪装成人类）。化解人际期望错位的唯一解药是 <span class="term">Radical Transparency（彻底透明）</span>——坦诚公开哪里用了 AI、怎么用的，把判断和讨论的空间交给社区。</li>
+      </ul>
+
+      <h3>话题 3：如何建立支持透明度的制度规范与实验室文化？</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>嘉宾</th>
+            <th>核心政策 / 规范主张</th>
+            <th>底层逻辑与警示</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Mark</strong><br>（数字人文）</td>
+            <td><strong>反对“一刀切禁令”，明确划定红线与绿灯区</strong></td>
+            <td>全面封杀（如退回手写蓝皮本考卷）只会逼迫人们私下偷偷使用而不敢披露。学术期刊应区分“在乎与不在乎”：<strong>禁止 AI 代写论文</strong>（写作即思考），但<strong>允许并要求署名披露用 Claude Code 写分析代码</strong>。</td>
+          </tr>
+          <tr>
+            <td><strong>Megan</strong><br>（LIFT Lab）</td>
+            <td><strong>鼓励用最前沿工具，只考核“架构与决策解释力”</strong></td>
+            <td>可以用 Codex / Claude Code 快速执行，但研究例会上必须回答一个核心问题：<strong>为什么在每个关键节点做出这样的设计与架构选择？</strong>执行交给工具，前瞻性（Foresight）归于人类。</td>
+          </tr>
+          <tr>
+            <td><strong>Markus</strong><br>（生物工程）</td>
+            <td><strong>“时间回馈法则” + 警惕大学“悬崖效应”</strong></td>
+            <td>① <strong>大学悬崖效应：</strong>AI 极擅长应付大学标准习题，但踏出校园面对真实未知难题时极不可靠，靠 AI 混过大学将一无所有。<br>② <strong>史上最强垃圾生成器：</strong>5 分钟生成 50 页没人想看的报告毫无价值。<br>③ <strong>时间回馈法则：</strong>省下 90% 时间后，必须拿出 <strong>20% 做严格复核与交叉检查</strong>（防 AI 高错误率），<strong>20% 去“红杉林漫步（Walking in the Redwoods）”深度思考大问题</strong>（绝不是去玩 Wordle 或数独），再留时间与聪明人面对面社交碰撞——引用 MoMA 毕加索故事：<em>聪明人持续的社交碰撞终将打破文明束缚，催生真正的思想激进突破（Radicalism）</em>。</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- VI. 观众问答 -->
+    <section id="qa">
+      <h2>VI. 现场观众问答：核心能力与“自己举铁”的边界 <span class="time">54:12 - 71:21</span></h2>
+
+      <div class="qa-item">
+        <div class="q">Q1：在 AI 时代，大学生和研究生最不能让其退化的核心能力是什么？</div>
+        <ul style="margin-bottom:0;">
+          <li><strong>Mark（批判性思维与独立诠释）：</strong>依靠自己的大脑、阅历与观念去解读世界。警惕把思考本身“认知外包（Cognitive Outsourcing）”给聊天机器人——40 年功力的专家这么用无妨，尚未练成内功的新人则非常危险。</li>
+          <li><strong>Megan（判断力与真实阅历库）：</strong>判断力来自丰富的“个人体验参考库”。鼓励学生多走出屏幕去真实世界<strong>“踩踩草地（Touch grass）”</strong>，别用“作弊码”速通大学，最终锤炼出<strong>建立类比与讲好故事（Storytelling）</strong>的能力。</li>
+          <li><strong>Markus（科学品味、智识勇气与跨界融合）：</strong>① <strong>科学品味（Scientific Taste）</strong>——判断哪些问题值得解决；② 挑战“无解难题”的<strong>智识勇气</strong>；③ 同时精通两个领域并将其碰撞融合的<strong>智识双手并用能力（Intellectual Ambidexterity）</strong>；④ 面对知识极速过时（如干细胞课程一年后内容就被推翻）的<strong>持续好奇心</strong>。</li>
+        </ul>
+      </div>
+
+      <div class="qa-item">
+        <div class="q">Q2：用 AI 辅助建构知识 vs. 直接让 AI 代劳干活，边界在哪里？</div>
+        <ul style="margin-bottom:0;">
+          <li><strong>Markus（健身房举铁隐喻 + “反向磨刀石”写作法）：</strong>去健身房报班练举重，却花一小时<strong>看机器人替你举铁</strong>，这荒谬透顶——学习是为了长出自己的大脑肌肉！</li>
+          <li><strong>Mark（区分核心教学目标与辅助工序）：</strong>在人文系开设的“游戏批判设计课”上，核心目标是叙事与玩法设计而非编程，因此用 AI 引擎代写代码来让学生体验完整创作过程是极佳的拓展；边界取决于<strong>“你真正在乎并要锤炼的是什么”</strong>。</li>
+          <li><strong>Megan（好奇心与两步法）：</strong>AI 像当年的 YouTube 和 Coursera 一样降低了跨界门槛（临时修马桶或入门邻近学科），但别停在“一锤子买卖”，而要借它迈出第一步后，去和该领域的真人专家深度对话。</li>
+        </ul>
+      </div>
+
+      <div class="figure-box">
+        <svg viewBox="0 0 860 205" xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, sans-serif">
+          <!-- Left: Wrong way -->
+          <rect x="20" y="15" width="380" height="175" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+          <text x="210" y="42" text-anchor="middle" font-size="14" font-weight="700" fill="#991b1b">✗ 机器人替你举铁（认知外包陷阱）</text>
+          <text x="210" y="70" text-anchor="middle" font-size="12" fill="#7f1d1d">目标：只为了省时间 / 5 分钟生成 50 页报告</text>
+          <rect x="42" y="86" width="336" height="84" rx="6" fill="#ffffff" stroke="#fecaca"/>
+          <text x="210" y="109" text-anchor="middle" font-size="11.5" fill="#475569">• 靠 AI 速通大学习题，离开校园遭遇“能力悬崖”</text>
+          <text x="210" y="131" text-anchor="middle" font-size="11.5" fill="#475569">• 沦为垃圾生成器，同事/导师一眼识破拒绝阅读</text>
+          <text x="210" y="153" text-anchor="middle" font-size="11.5" fill="#b91c1c" font-weight="600">• MIT 报告警示：学得更少，且更焦虑、孤立、抑郁</text>
+
+          <!-- Right: Right way -->
+          <rect x="460" y="15" width="380" height="175" rx="10" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/>
+          <text x="650" y="42" text-anchor="middle" font-size="14" font-weight="700" fill="#166534">✓ 反向磨刀石（Markus 亲测高阶用法）</text>
+          <text x="650" y="70" text-anchor="middle" font-size="12" fill="#14532d">目标：绝不让 AI 代写，强迫自己进行更深思考</text>
+          <rect x="482" y="86" width="336" height="84" rx="6" fill="#ffffff" stroke="#bbf7d0"/>
+          <text x="650" y="109" text-anchor="middle" font-size="11.5" fill="#14532d">自己亲手写段落，逐句让 Claude 给出三组挑战：</text>
+          <text x="650" y="131" text-anchor="middle" font-size="11.5" fill="#166534">① 3 篇未想到的必引文献（亲自核查防幻觉）</text>
+          <text x="650" y="153" text-anchor="middle" font-size="11.5" fill="#166534">② 3 个最致命的反驳观点  ③ 3 个跨学科类比</text>
+        </svg>
+        <div class="figure-caption">图 2：Markus Covert 的“举铁隐喻”与“两天磨出 4 段生平最佳论文段落”的反向引导工作流</div>
+      </div>
+
+      <div class="qa-item">
+        <div class="q">Q3（向 Markus 提问）：如何设计能让学生“自己举铁”的教育 AI 工具（例如 CS 课提供的 <code class="inline">AGENTS.md</code> 护栏文件）？</div>
+        <p style="margin-bottom:0;"><strong>Markus：</strong>将当下比作早期互联网搜索引擎混战（Lycos、WebCrawler、Ask Jeeves 林立，直到 Google PageRank 横空出世一统天下）之前的<strong>“大地震前震（Pre-shock）”</strong>。现在没有人拥有终极标准答案，斯坦福各院系正把实验室前沿探索直接带进课堂，最好的策略就是积极选修那些在最前线大胆试错的课程，亲身参与新范式的塑造。</p>
+      </div>
+
+      <div class="warn-box">
+        <h3>课后反思与 Exit Survey（Slide 5 · pollev.com/stanfordcs）</h3>
+        <ol style="margin-bottom:0;">
+          <li>分享今天学到的一件最让你感到有趣或受启发的事。</li>
+          <li>分享一个激发你<strong>期末项目（Final Project）</strong>灵感的点子。</li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- VII. 速查表 -->
+    <section id="summary">
+      <h2>VII. 全课跨学科金句与行动速查表</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>维度</th>
+            <th>核心洞见</th>
+            <th>可直接落地的个人准则</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>风格与意义</strong></td>
+            <td>改变写作风格会实质性改变表达的意义（Mark）</td>
+            <td>重要表达与思考类写作务必保留个人声音，别让通用“AI 味”稀释思想。</td>
+          </tr>
+          <tr>
+            <td><strong>专家直觉</strong></td>
+            <td>偏好排序优于死板量表；AI 可反过来帮人类拆解隐性知识（Megan）</td>
+            <td>把 AI 当作“苏格拉底导师”不断追问自己的决策逻辑，而非只当干活苦力。</td>
+          </tr>
+          <tr>
+            <td><strong>质量优先</strong></td>
+            <td>别只用 AI 省时间，要用它把质量推向极限（Markus）</td>
+            <td>尝试“反向磨刀石”法：自己写初稿，让 AI 找盲区文献、最狠反驳与跨界类比。</td>
+          </tr>
+          <tr>
+            <td><strong>时间回馈</strong></td>
+            <td>效率工具若无节制，只会吞噬思考时间（Markus）</td>
+            <td>用 AI 省下的时间，强制回馈给<strong>严格核查、深度思考（红杉林漫步）与真人交流</strong>。</td>
+          </tr>
+          <tr>
+            <td><strong>透明与边界</strong></td>
+            <td>全面封杀滋生隐瞒；彻底透明 + 划清红线才是出路（Mark &amp; Megan）</td>
+            <td>明确区分“核心必须亲力亲为的能力”与“可外包的机械工序”，并保持透明披露。</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <footer>
+      <p>整理自 Stanford CS193T Lecture 04（Guest Speakers Panel: Mark Algee-Hewitt, Megan Ma, Markus Covert）官方 Slides 与 71 分钟完整圆桌视频</p>
+    </footer>
+  </div>
+</body>
+</html>
