@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Stanford CS193T Lecture 09：Standing on Shoulders（站在巨人的肩膀上：Blackwell、版权、指数增长与未来）</title>
+  <style>
+    :root {
+      --bg: #f5f7fa;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --primary: #8c1515; /* Stanford Cardinal Red */
+      --primary-light: #fdf2f2;
+      --accent: #006cb8;
+      --accent-light: #eff6ff;
+      --green: #166534;
+      --green-bg: #f0fdf4;
+      --green-border: #86efac;
+      --warn-bg: #fffbeb;
+      --warn-border: #d97706;
+      --danger-bg: #fef2f2;
+      --danger-border: #dc2626;
+      --purple: #6b21a8;
+      --purple-bg: #faf5ff;
+      --purple-border: #d8b4fe;
+      --border: #e5e7eb;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.82;
+      padding: 2rem 1rem 4rem;
+    }
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+    }
+    header {
+      text-align: center;
+      margin-bottom: 2rem;
+      padding: 2.6rem 2rem;
+      background: var(--card);
+      border-radius: 12px;
+      border-top: 6px solid var(--primary);
+      box-shadow: 0 4px 18px rgba(0,0,0,0.05);
+    }
+    header .badge {
+      display: inline-block;
+      background: var(--primary-light);
+      color: var(--primary);
+      font-size: 0.85rem;
+      font-weight: 700;
+      padding: 0.25rem 0.85rem;
+      border-radius: 20px;
+      margin-bottom: 0.8rem;
+      letter-spacing: 0.5px;
+    }
+    header h1 {
+      font-size: 2rem;
+      color: #111827;
+      margin-bottom: 0.6rem;
+    }
+    header .subtitle {
+      color: var(--muted);
+      font-size: 1rem;
+    }
+    .toc {
+      background: var(--card);
+      padding: 1.5rem 2rem;
+      border-radius: 10px;
+      margin-bottom: 2rem;
+      border: 1px solid var(--border);
+    }
+    .toc h2 {
+      font-size: 1.12rem;
+      color: var(--primary);
+      border: none;
+      padding: 0;
+      margin-bottom: 0.8rem;
+    }
+    .toc ul {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 0.5rem 1.5rem;
+      list-style: none;
+      margin: 0;
+    }
+    .toc a {
+      color: var(--text);
+      text-decoration: none;
+      font-weight: 500;
+    }
+    .toc a:hover {
+      color: var(--primary);
+      text-decoration: underline;
+    }
+    section {
+      background: var(--card);
+      padding: 2.1rem 2.3rem;
+      border-radius: 12px;
+      margin-bottom: 2rem;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.03);
+      border: 1px solid var(--border);
+    }
+    h2 {
+      font-size: 1.48rem;
+      color: var(--primary);
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 0.55rem;
+      margin-bottom: 1.3rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+    h2 .time {
+      font-size: 0.85rem;
+      color: var(--muted);
+      font-weight: normal;
+      background: #f3f4f6;
+      padding: 0.15rem 0.65rem;
+      border-radius: 20px;
+    }
+    h3 {
+      font-size: 1.14rem;
+      color: #111827;
+      margin: 1.5rem 0 0.65rem;
+      border-left: 3.5px solid var(--accent);
+      padding-left: 0.65rem;
+    }
+    p { margin-bottom: 0.9rem; }
+    ul, ol { margin: 0.5rem 0 1.1rem 1.6rem; }
+    li { margin-bottom: 0.5rem; }
+    .term {
+      color: var(--accent);
+      font-weight: 700;
+      background: var(--accent-light);
+      padding: 0.05rem 0.4rem;
+      border-radius: 4px;
+    }
+    code.inline {
+      font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+      background: #f1f5f9;
+      color: #0f172a;
+      padding: 0.1rem 0.4rem;
+      border-radius: 4px;
+      font-size: 0.9em;
+    }
+    .figure-box {
+      background: #ffffff;
+      border: 1px solid #dbe2ea;
+      border-radius: 10px;
+      padding: 1.2rem 1rem 0.9rem;
+      margin: 1.3rem 0 1.5rem;
+      text-align: center;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+    }
+    .figure-box svg {
+      width: 100%;
+      height: auto;
+      max-width: 860px;
+      display: block;
+      margin: 0 auto;
+    }
+    .figure-caption {
+      font-size: 0.86rem;
+      color: var(--muted);
+      margin-top: 0.7rem;
+      padding-top: 0.5rem;
+      border-top: 1px dashed #e5e7eb;
+    }
+    blockquote {
+      background: var(--primary-light);
+      border-left: 4px solid var(--primary);
+      padding: 1rem 1.3rem;
+      margin: 1.2rem 0;
+      border-radius: 0 8px 8px 0;
+      color: #450a0a;
+      font-weight: 500;
+    }
+    blockquote .author {
+      display: block;
+      margin-top: 0.35rem;
+      font-size: 0.9rem;
+      font-weight: normal;
+      color: #7f1d1d;
+    }
+    .info-box {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-left: 4px solid var(--accent);
+      border-radius: 6px;
+      padding: 1rem 1.3rem;
+      margin: 1rem 0 1.2rem;
+      font-size: 0.96rem;
+    }
+    .warn-box {
+      background: var(--warn-bg);
+      border: 1px dashed var(--warn-border);
+      border-radius: 8px;
+      padding: 1.2rem 1.4rem;
+      margin: 1.2rem 0;
+    }
+    .warn-box h3 {
+      margin-top: 0;
+      border-left: none;
+      padding-left: 0;
+      color: #b45309;
+    }
+    .danger-box {
+      background: var(--danger-bg);
+      border: 1px solid #fecaca;
+      border-left: 4px solid var(--danger-border);
+      border-radius: 8px;
+      padding: 1.2rem 1.4rem;
+      margin: 1.2rem 0;
+    }
+    .danger-box h3 {
+      margin-top: 0;
+      border-left: none;
+      padding-left: 0;
+      color: #b91c1c;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 1rem;
+      margin: 1rem 0;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 1rem;
+      margin: 1rem 0;
+    }
+    .mini-card {
+      background: #f9fafb;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1.15rem 1.3rem;
+    }
+    .mini-card h4 {
+      color: var(--primary);
+      margin-bottom: 0.45rem;
+      font-size: 1.02rem;
+    }
+    .check-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 1rem;
+      margin: 1rem 0 1.2rem;
+    }
+    .check-yes {
+      background: var(--green-bg);
+      border: 1px solid var(--green-border);
+      border-top: 4px solid var(--green);
+      border-radius: 8px;
+      padding: 1.1rem 1.3rem;
+    }
+    .check-yes h4 { color: var(--green); margin-bottom: 0.5rem; }
+    .check-no {
+      background: var(--danger-bg);
+      border: 1px solid #fecaca;
+      border-top: 4px solid var(--danger-border);
+      border-radius: 8px;
+      padding: 1.1rem 1.3rem;
+    }
+    .check-no h4 { color: #b91c1c; margin-bottom: 0.5rem; }
+    .course-card {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--primary);
+      border-radius: 8px;
+      padding: 1.1rem 1.25rem;
+    }
+    .course-card.tech { border-left-color: var(--accent); }
+    .course-card.adv { border-left-color: var(--purple); }
+    .course-card.biz { border-left-color: var(--green); }
+    .course-card h4 {
+      font-size: 1.02rem;
+      color: #111827;
+      margin-bottom: 0.5rem;
+    }
+    .course-card ul { margin: 0 0 0 1.2rem; font-size: 0.92rem; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 1rem 0 1.2rem;
+      font-size: 0.95rem;
+    }
+    th, td {
+      border: 1px solid var(--border);
+      padding: 0.75rem 1rem;
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      background: var(--primary-light);
+      color: var(--primary);
+      white-space: nowrap;
+    }
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-top: 2rem;
+    }
+    @media (max-width: 640px) {
+      section { padding: 1.4rem 1.1rem; }
+      header h1 { font-size: 1.6rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="badge">Stanford CS193T · Lecture 09 (Final Lecture) · Standing on Shoulders</div>
+      <h1>站在巨人的肩膀上：Blackwell 传记、版权博弈、指数增长与未来</h1>
+      <p class="subtitle">融合官方 29 页 PPT 图解（内嵌高清矢量 SVG）与 77 分钟收官大课实录 · 算力与历史遗产、训练数据版权与 3 C's、指数级飞跃与后续课程地图</p>
+    </header>
+
+    <nav class="toc">
+      <h2>课程目录</h2>
+      <ul>
+        <li><a href="#blackwell">I. Blackwell 传记：芯片风云与历史巨人</a></li>
+        <li><a href="#copyright">II. 版权、知识产权与创作者的“3 C's”</a></li>
+        <li><a href="#exponential">III. 指数级增长：从比大小到黎曼猜想与暗面警示</a></li>
+        <li><a href="#future">IV. 拥抱人性与斯坦福后续课程地图</a></li>
+        <li><a href="#summary">V. 收官课核心要点速查表</a></li>
+      </ul>
+    </nav>
+
+    <!-- I. Blackwell Biography -->
+    <section id="blackwell">
+      <h2>I. Blackwell 传记：旗舰 GPU 风云与历史巨人 <span class="time">Slides 1–9 · 00:00 - 16:01</span></h2>
+
+      <h3>1. 从“黎曼猜想”重读 David Harold Blackwell 的预言（Slide 3）</h3>
+      <blockquote>
+        “Basically, I'm not interested in doing research and I never have been. I'm interested in understanding, which is quite a different thing. And often to understand something you have to work it out yourself, because no one else has done it.”（基本上，我对做“研究”不感兴趣，从来都不。我感兴趣的是“理解”——这完全是两码事。而往往为了理解某件事，你不得不自己推导出来，因为此前没人做过。）
+        <span class="author">—— David Harold Blackwell (1983)</span>
+      </blockquote>
+
+      <div class="info-box">
+        <strong>2026 年 11 月数学界大地震：</strong>2026 年 11 月 20 日，Anthropic 数学家 <strong>Levent Alpöge</strong> 通过与 Claude 协作，生成了数学界百年圣杯——<strong>黎曼猜想（Riemann Hypothesis）</strong>的形式化证明。该证明用可自动校验的程序语言写成，数学界对其正确性高度确信；但转成人类可读格式长达约 <strong>250,000 页</strong>，至今没有任何人类能通读更谈不上真正“理解”。这令人毛骨悚然地印证了 Blackwell 几十年前的洞察：<strong>“证明某件事为真”与“人类真正理解它”之间存在巨大鸿沟。</strong>
+      </div>
+
+      <h3>2. NVIDIA Blackwell 芯片：GPU 原理与地缘风波（Slides 4–5）</h3>
+      <ul>
+        <li><strong>为何是 GPU（Graphics Processing Unit）？</strong>GPU 最初是为《侠盗猎车手 VI》或皮克斯电影等高强度图形渲染设计的专用处理器，针对海量<strong>线性代数矩阵运算</strong>做了极致优化——而这恰恰与神经网络预训练的计算结构完全一致。</li>
+        <li><strong>算力与水电的物理根源：</strong>预训练前沿模型需要数据中心里数万至数十万张旗舰芯片（如 <strong>NVIDIA Blackwell Ultra</strong>：160 SMs / 640 Tensor Cores、288GB HBM3E、NVLink v5 1,800 GB/s）24/7 连续满载运转 2–4 个月。巨量电流穿过硬件产生惊人热量，这正是数据中心耗电与散热耗水的根本原因。</li>
+        <li><strong>出口管制与 2026 年 11 月底风波：</strong>美国依据《出口管理条例》（EAR, 15 C.F.R. Parts 730–774）禁止向 21 个指定对手国家（含俄、伊、中）出售 Blackwell 级芯片。2026 年 11 月 27 日媒体曝光 NVIDIA CEO 黄仁勋（Jensen Huang）与据称关联中国情报机构的数据中心女老板 Alice Huang 的婚外情，且其上海数据中心被发现使用了受管制的 Blackwell 芯片，引发轩然大波与股价剧烈波动。</li>
+      </ul>
+
+      <h3>3. 芯片背后的巨人：David Harold Blackwell（1919–2010）（Slides 6–9）</h3>
+      <p>NVIDIA 将最具战略价值的旗舰芯片以数学家、统计学家、博弈论大师 <strong>David Harold Blackwell</strong> 命名。我们每一次调用 AI，都站在他的肩膀之上：</p>
+      <div class="grid-2">
+        <div class="mini-card">
+          <h4>卓越的学术基石</h4>
+          <ul style="margin-bottom:0;">
+            <li>UIUC 数学本、硕、博连读。</li>
+            <li>博士论文研究<strong>马尔可夫链（Markov Chains）</strong>，至今仍是现代 AI 算法谱系的重要支柱。</li>
+            <li>撰写了全球第一本<strong>贝叶斯方法（Bayesian Methods）</strong>教科书，并在<strong>动态规划（Dynamic Programming，CS161 核心）</strong>等领域做出奠基性贡献。</li>
+            <li>1950–51 年任斯坦福访问教授；1954–88 年长期任教于 UC Berkeley。</li>
+          </ul>
+        </div>
+        <div class="mini-card" style="border-top:4px solid #8c1515;">
+          <h4>跨越时代的种族歧视抗争</h4>
+          <ul style="margin-bottom:0;">
+            <li><strong>1942 年被撤回的伯克利教职：</strong>早在他入职的 12 年前，伯克利系主任和校长已批准录用他；但系主任妻子因有在家宴请全系教授的传统，宣称绝不允许黑人（使用种族侮辱词）踏入家门，导致 offer 被撤回。他被迫打了 2 年零工，随后在著名历史黑人大学 <strong>Howard University</strong> 任教 10 年。</li>
+            <li><strong>1954 年绿皮书与公园露营：</strong>终于获聘伯克利后，他与妻子 <strong>Annlizabeth Madison</strong> 带着 5–6 个孩子（最终育有 8 个孩子）靠<strong>《黑人驾车者绿皮书》（Green-Book）</strong>躲避歧视性旅馆，驱车横跨美国。抵达伯克利后因住房歧视租不到教授公寓，<strong>入职世界顶级名校的头两个月，全家人被迫在附近山上的 Tilden Park 露营！</strong></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="warn-box">
+        <h3>课中反思（Slide 9）</h3>
+        <p style="margin-bottom:0;">AI 的训练数据往往会固化甚至放大历史上的种族歧视。在你未来开发、使用或选择拒绝使用 AI 时，<strong>你能做出什么具体选择，来告慰 David Harold Blackwell 的一生与精神遗产？</strong></p>
+      </div>
+    </section>
+
+    <!-- II. Copyright and IP -->
+    <section id="copyright">
+      <h2>II. 版权、知识产权与创作者的“3 C's” <span class="time">Slides 10–16 · 16:01 - 48:52</span></h2>
+      <blockquote>
+        “[The Congress shall have Power] To promote the Progress of Science and useful Arts, by securing for limited Times to Authors and Inventors the exclusive Right to their respective Writings and Discoveries.”
+        <span class="author">—— 美国宪法第一条第八款（U.S. Constitution, 1787）· <em>注：宪法确立原则，但版权具体细则由国会普通立法（Statute）决定，无需修宪即可修改。</em></span>
+      </blockquote>
+
+      <h3>1. AI 训练数据之争：150 起诉讼、合理使用与 15 亿美元和解（Slide 11）</h3>
+      <ul>
+        <li><strong>规模与饥渴：</strong>模型变大必须匹配海量训练数据，AI 公司因此尽可能搜刮一切可用文本与图像。目前全球已有约 <strong>150 起</strong>针对 AI 公司的版权侵权诉讼，绝大多数仍在审理中。</li>
+        <li><strong>两极走向：</strong>旧金山联邦法院至少有一项高调裁决支持 AI 公司，认定模型训练属于美国版权法特有的 <span class="term">Fair Use（合理使用）</span>（类似教育、戏仿）；而另一边，<strong>Bartz v. Anthropic</strong> 案中 Anthropic 与图书作者达成 <strong>15 亿美元和解</strong>（每本合资格图书约赔 $3,000，虽在万亿美元 IPO 估值面前占比不大）。</li>
+        <li><strong>科技巨头的抗辩：</strong>前英国副首相、前 Meta 全球事务总裁 <strong>Nick Clegg（2025）</strong> 称：<em>“我真不知道怎么挨个去问所有人许可……如果只有英国这么干而别国不干，英国 AI 产业一夜之间就会完蛋。”</em></li>
+      </ul>
+
+      <h3>2. 美国版权法扫盲：到底哪些东西受版权保护？（Slides 12–13）</h3>
+      <p>核心法则远比直觉宽泛：在美国，只要人类创作并<strong>固定在某种媒介中（Fixed in a medium）</strong>（口头闲聊不算，打字发出去就算），即自动享有版权——哪怕只是一条随手发的短信或 YouTube 吐槽评论！</p>
+
+      <div class="check-grid">
+        <div class="check-yes">
+          <h4>✅ 受美国版权法保护（人类创作）</h4>
+          <ul style="margin-bottom:0;font-size:0.92rem;">
+            <li>诗歌、戏剧与电影剧本、歌词、画作、照片</li>
+            <li>有一定长度的手机短信与私信（Text messages / DMs）</li>
+            <li>有一定长度的 Reddit 评论、YouTube 视频内容</li>
+            <li>人类编写的软件源代码</li>
+          </ul>
+        </div>
+        <div class="check-no">
+          <h4>❌ 不受美国版权法保护（关键例外）</h4>
+          <ul style="margin-bottom:0;font-size:0.92rem;">
+            <li><strong>美国联邦政府自身创作并发布的作品</strong>（如国会法案、USGS 员工拍的国家公园照）。<em>⚠️ 避坑：不是所有 <code class="inline">.gov</code> 网站内容都没版权，政府网站常转载第三方有版权资料！</em></li>
+            <li><strong>极短文本</strong>（如 <code class="inline">"wya?"</code>，缺乏足够独创性）。</li>
+            <li><strong>纯生成式 AI 产出</strong>（ChatGPT 写的 8 页论文、AI 画的 T 恤图、Claude Code 写的代码——美国版权局 2023–24 明确裁定：既不属于用户，也不属于 AI 公司；仅在人类深度主导的混合创作区存在灰色地带）。</li>
+          </ul>
+        </div>
+      </div>
+
+      <h3>3. 两大社会案例：新闻业危机、创作者“3 C's”与深度伪造立法（Slides 14–16）</h3>
+      <div class="figure-box">
+        <svg viewBox="0 0 860 245" xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, sans-serif">
+          <!-- Left: Journalism Crisis -->
+          <rect x="16" y="14" width="262" height="218" rx="10" fill="#fffbeb" stroke="#d97706" stroke-width="2"/>
+          <text x="147" y="40" text-anchor="middle" font-size="13" font-weight="700" fill="#b45309">📰 案例 1：新闻业与测评生态危机</text>
+          <text x="30" y="68" font-size="11.2" fill="#78350f">• 民主与问责基石；近年平均每年约</text>
+          <text x="30" y="86" font-size="11.2" font-weight="700" fill="#92400e">  80 名记者因公殉职（真正的血汗泪）</text>
+          <text x="30" y="112" font-size="11.2" fill="#78350f">• AI 改写摘要规避了字面侵权，却</text>
+          <text x="30" y="130" font-size="11.2" fill="#78350f">  切断了原网站的访问流量（甚至</text>
+          <text x="30" y="148" font-size="11.2" fill="#78350f">  Google AI 摘要都在蚕食自家搜索广告）</text>
+          <rect x="28" y="164" width="238" height="54" rx="6" fill="#fef3c7" stroke="#f59e0b"/>
+          <text x="147" y="185" text-anchor="middle" font-size="10.8" font-weight="700" fill="#92400e">课堂洞察：即便 AI 附上引用链接，</text>
+          <text x="147" y="203" text-anchor="middle" font-size="10.8" fill="#78350f">绝大多数用户仍懒得点击，媒体陷入恐慌</text>
+
+          <!-- Middle: Creators 3 Cs -->
+          <rect x="298" y="14" width="264" height="218" rx="10" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/>
+          <text x="430" y="40" text-anchor="middle" font-size="13" font-weight="700" fill="#166534">✍️ 创作者诉求：“3 C's”</text>
+          <text x="430" y="59" text-anchor="middle" font-size="10.2" fill="#15803d">（版权局 10,000+ 公众意见 · Heidi Bond）</text>
+          <rect x="312" y="72" width="236" height="44" rx="6" fill="#ffffff" stroke="#86efac"/>
+          <text x="322" y="90" font-size="11.5" font-weight="700" fill="#166534">1. Consent（同意权）</text>
+          <text x="322" y="107" font-size="10.5" fill="#14532d">自主选择 opt-in / opt-out 训练</text>
+
+          <rect x="312" y="124" width="236" height="44" rx="6" fill="#ffffff" stroke="#86efac"/>
+          <text x="322" y="142" font-size="11.5" font-weight="700" fill="#166534">2. Credit（署名与透明）</text>
+          <text x="322" y="159" font-size="10.5" fill="#14532d">公开训练集清单，让作者可查是否被用</text>
+
+          <rect x="312" y="176" width="236" height="44" rx="6" fill="#ffffff" stroke="#86efac"/>
+          <text x="322" y="194" font-size="11.5" font-weight="700" fill="#166534">3. Compensation（报酬）</text>
+          <text x="322" y="211" font-size="10.5" fill="#14532d">分享作品催生的巨额商业利润</text>
+
+          <!-- Right: Deepfakes & Law -->
+          <rect x="582" y="14" width="262" height="218" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+          <text x="713" y="40" text-anchor="middle" font-size="13" font-weight="700" fill="#b91c1c">🎭 案例 2：Deepfake 与立法盲区</text>
+          <text x="596" y="66" font-size="11" fill="#7f1d1d">• <tspan font-weight="700">NCII：</tspan>未经同意的私密/色情深度伪造</text>
+          <text x="596" y="88" font-size="11" fill="#7f1d1d">• <tspan font-weight="700">ROP（公开权）：</tspan>控制姓名/肖像/声音</text>
+          <text x="596" y="105" font-size="11" fill="#7f1d1d">  的<tspan font-weight="700">商业使用</tspan>（仅加州/纽约等部分州有）</text>
+          <text x="596" y="128" font-size="11" font-weight="700" fill="#991b1b">⚠️ 关键盲区：ROP 管不了非商业恶意</text>
+          <text x="596" y="145" font-size="11" fill="#7f1d1d">  羞辱（如高中生恶搞同学制作 NCII）！</text>
+          <rect x="594" y="160" width="238" height="58" rx="6" fill="#fee2e2" stroke="#f87171"/>
+          <text x="713" y="178" text-anchor="middle" font-size="10.8" font-weight="700" fill="#991b1b">国会推进中的两项核心法案：</text>
+          <text x="713" y="195" text-anchor="middle" font-size="10.5" fill="#7f1d1d">• DEFIANCE Act（专打 NCII · 希尔顿游说）</text>
+          <text x="713" y="211" text-anchor="middle" font-size="10.5" fill="#7f1d1d">• NO FAKES Act（全国性 ROP 防假代言）</text>
+        </svg>
+        <div class="figure-caption">图 1：AI 版权与知识产权三大核心战场——新闻业造血危机、创作者 3 C's 诉求与 Deepfake 立法（Slides 14–16）</div>
+      </div>
+    </section>
+
+    <!-- III. Exponential Growth -->
+    <section id="exponential">
+      <h2>III. 指数级增长：从比大小到黎曼猜想与暗面警示 <span class="time">Slides 17–23 · 48:52 - 70:08</span></h2>
+      <blockquote>
+        “The greatest shortcoming of the human race is our inability to understand the exponential function.”（人类最大的缺陷，就是无法理解指数函数。）
+        <span class="author">—— 物理学家 Albert Bartlett（1976，一生主讲同一堂指数课超过 1,700 次）</span>
+      </blockquote>
+
+      <h3>1. 人类大脑的“线性盲区” vs. AI 的 5–6 个月翻倍律（Slides 18–20）</h3>
+      <ul>
+        <li><strong>线性 ≠ 指数：</strong>新闻媒体常把“极快增长”（比如每天长高 4 英寸）误称作指数增长，但这仍是斜率不变的<strong>线性增长</strong>。真正的<strong>指数增长</strong>是<strong>增长速率本身也在成倍增长</strong>（第一天 +4 英寸，第二天 +8 英寸，第三天 +16 英寸，第四天 +32 英寸……）。</li>
+        <li><strong>超越摩尔定律：</strong>过去 60 年计算机硬件遵循<strong>摩尔定律（Moore's Law）</strong>每 18–24 个月翻倍（让今天手表的算力碾压 60 年代一整间房的大型机）；而 AI 能力虽难精确定义，但迹象表明它正以<strong>每 5–6 个月翻倍</strong>的恐怖速度狂奔！</li>
+        <li><strong>两年奇迹（2024.07 → 2026.11）：</strong>2024 年 7 月，沃顿教授 Ethan Mollick 截图显示 ChatGPT-4o 连 <code class="inline">1.11</code> 和 <code class="inline">1.9</code> 哪个大都答错（误把小数点后当整数 11 &gt; 9）；仅仅两年后的 2026 年 11 月，Claude 攻克了百年难题<strong>黎曼猜想</strong>，引得 *New Scientist* 专栏作家 Hannah Fry 发问：<em>“纯数学会消亡吗？”</em></li>
+        <li><strong>立法注定追不上指数曲线：</strong>讲师回忆 2023–24 年在参议院工作时，有人提议立法拨款拍公益广告教公众“数手指识别 AI 假图”——等国会通过法案、招标、拍完播出，AI 早就把五根手指画得天衣无缝了！</li>
+      </ul>
+
+      <div class="figure-box">
+        <svg viewBox="0 0 860 235" xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, sans-serif">
+          <!-- Axes -->
+          <line x1="65" y1="190" x2="430" y2="190" stroke="#475569" stroke-width="2"/>
+          <line x1="65" y1="190" x2="65" y2="25" stroke="#475569" stroke-width="2"/>
+          <text x="247" y="216" text-anchor="middle" font-size="11.5" font-weight="700" fill="#475569">时间推进 →</text>
+          <text x="24" y="110" text-anchor="middle" font-size="11.5" font-weight="700" fill="#475569" transform="rotate(-90 24 110)">能力水平</text>
+
+          <!-- Linear Line -->
+          <line x1="65" y1="185" x2="410" y2="95" stroke="#94a3b8" stroke-width="2.5" stroke-dasharray="6,4"/>
+          <text x="345" y="102" font-size="11" font-weight="600" fill="#64748b">人类直觉（线性）</text>
+
+          <!-- Exponential Curve -->
+          <path d="M 65 186 C 180 184, 280 172, 345 110 C 378 78, 396 48, 408 26" fill="none" stroke="#8c1515" stroke-width="3.5"/>
+          <text x="302" y="45" font-size="11.5" font-weight="700" fill="#8c1515">AI 指数曲线</text>
+          <text x="302" y="61" font-size="10.2" fill="#991b1b">(~每 5–6 个月翻倍)</text>
+
+          <!-- Two dots on curve -->
+          <circle cx="245" cy="168" r="5" fill="#006cb8"/>
+          <text x="245" y="156" text-anchor="middle" font-size="10" font-weight="700" fill="#006cb8">2024.07: 1.11&gt;1.9</text>
+          <circle cx="350" cy="105" r="5.5" fill="#8c1515"/>
+          <text x="275" y="102" text-anchor="middle" font-size="10" font-weight="700" fill="#8c1515">2026.11: 黎曼猜想</text>
+
+          <!-- Right Box: Time Compression -->
+          <rect x="465" y="20" width="375" height="196" rx="10" fill="#fdf2f2" stroke="#8c1515" stroke-width="2"/>
+          <text x="652" y="46" text-anchor="middle" font-size="13" font-weight="700" fill="#8c1515">若指数律持续：同等飞跃的时间急剧压缩</text>
+          <text x="485" y="76" font-size="11.5" fill="#450a0a">• 第 1 次飞跃（比大小 → 黎曼猜想）：<strong>耗时 2 年</strong></text>
+          <text x="485" y="102" font-size="11.5" fill="#450a0a">• 下 1 次同等量级飞跃：<strong>仅需 1 年</strong></text>
+          <text x="485" y="128" font-size="11.5" fill="#450a0a">• 再下 1 次：<strong>6 个月</strong> → 接着 <strong>3 个月</strong> → <strong>1.5 个月</strong></text>
+          <rect x="485" y="148" width="335" height="52" rx="6" fill="#ffffff" stroke="#fca5a5"/>
+          <text x="652" y="169" text-anchor="middle" font-size="11" font-weight="700" fill="#991b1b">讲师的坦诚（Slide 23）：</text>
+          <text x="652" y="188" text-anchor="middle" font-size="11" fill="#7f1d1d">“我真希望我知道未来会怎样——对任何自称笃定的人保持怀疑”</text>
+        </svg>
+        <div class="figure-caption">图 2：人类线性直觉与 AI 指数加速的剧烈背离，以及未来同等跨越所需时间的对半压缩（Slides 18–20, 23）</div>
+      </div>
+
+      <h3>2. 逼真视频生成的沉重暗面（Slides 21–22）</h3>
+      <p>从 2023 年到 2025 年，未获授权的“威尔·史密斯吃意面”测试视频从扭曲怪物进化到真假难辨（讲师出于尊重当事人未授权而未在课堂播放），给新闻核查和执法带来巨大冲击。</p>
+      <div class="danger-box">
+        <h3>⚠️ 严峻警示：NCMEC CyberTipline 儿童保护危机（Slide 22）</h3>
+        <ul style="margin-bottom:0;">
+          <li><strong>肉眼失守：</strong>2024 年初，美国国家失踪与受剥削儿童中心（NCMEC）向国会发出紧急警报——一线专家已难以区分真实与 AI 生成的儿童性虐待材料（CSAM）。</li>
+          <li><strong>2025 年触目惊心的数据：</strong>全年收到超 <strong>182,000 份</strong>涉 AI CSAM 举报，已确认超 <strong>275 名真实受害儿童</strong>（犯罪分子用 AI 篡改既有受害影像，对真实儿童实施二次迫害）。</li>
+          <li><strong>挤占救命警力：</strong>执法人员原本靠识别背景砖块、地毯等线索追踪解救真实受困儿童；海量逼真 AI 假图正严重挤占这些宝贵的救援资源。</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- IV. Future Learning Directions -->
+    <section id="future">
+      <h2>IV. 在不确定性中拥抱人性与后续课程地图 <span class="time">Slides 24–28 · 70:08 - 77:42</span></h2>
+      <blockquote>
+        “I feel that [humanity] is a very important thing—maybe more important than a star. This is not theology. I have no bent toward gods. But I have a new love for that glittering instrument, the human soul. It is a lovely and unique thing in the universe. It is always attacked and never destroyed because [of free will].”（我觉得人性非常重要——甚至比一颗星辰更重要……我对人类灵魂这件闪耀的乐器生出一种崭新的爱。它在宇宙中如此可爱而独特，屡遭攻击却因自由意志而永不毁灭。）
+        <span class="author">—— Lee，约翰·斯坦贝克《伊甸之东》（East of Eden, Chapter 24, 1952）</span>
+      </blockquote>
+
+      <div class="info-box">
+        <strong>讲师的个人践行：重新爱上人类与人类创造的一切</strong><br>
+        面对剧烈动荡的 AI 时代，讲师给自己立下的行动准则非常质朴：多去现场看音乐会、戏剧与舞蹈，直接向艺术家购买画作，花时间与真实的人面对面交谈、倾听他们的故事。只要守住自己内心这件“闪耀的乐器”，并珍视他人身上同样的光芒，我们就不必畏惧未来。
+      </div>
+
+      <h3>斯坦福后续 AI 学习路线图（Slides 25–28）</h3>
+      <div class="grid-2">
+        <div class="course-card">
+          <h4>⚖️ AI 伦理、法律与政策（均无先修课）</h4>
+          <ul>
+            <li><strong>SYMSYS 168A</strong>：AI 360: What's Critical to Know About AI（冬季）</li>
+            <li><strong>CS 121</strong>：Equity and Governance for AI（冬季 · <strong>讲师亲授</strong>，还原华盛顿国会参议院 AI 政策实战）</li>
+            <li><strong>CS 283</strong>：Governing AI: Law, Policy, and Institutions（秋季 · CS/法学院/公共政策三院联合授课）</li>
+            <li><strong>INTLPOL 360E</strong>：Is the Brussels Effect Real? 欧盟 AI 监管比较研究（春季）</li>
+          </ul>
+        </div>
+        <div class="course-card tech">
+          <h4>💻 入门技术课程（面向非 CS / 初学者）</h4>
+          <ul>
+            <li><strong>CS 106A / 106B</strong>：计算机科学编程基础（秋/冬/春全学年开设，106A 零基础）</li>
+            <li><strong>CS 106EA</strong>：Exploring Artificial Intelligence（秋/冬 · 亲手训练与修改自己的模型）</li>
+            <li><strong>CS 193V</strong>：Effective Vibecoding（秋/冬 · <strong>本课姊妹课</strong>，侧重 Web 开发，建议先修 106A）</li>
+          </ul>
+        </div>
+        <div class="course-card adv">
+          <h4>🚀 中高级硬核技术（安全与智能体）</h4>
+          <ul>
+            <li><strong>CS 120</strong>：Introduction to AI Safety（秋季 · 需 CS109/221/229 等概率或 ML 基础）</li>
+            <li><strong>CS 146S</strong>：The Modern Software Developer（秋季 · 需 CS111 &amp; CS161）</li>
+            <li><strong>CS 224V</strong>：Agentic AI（秋季 · 需 NLP/CS124/224N 等）</li>
+            <li><strong>CS 329Z</strong>：Engineering AI Agents（秋季 · <strong>YouTube 免费公开完整课程视频！</strong>）</li>
+          </ul>
+        </div>
+        <div class="course-card biz">
+          <h4>💡 AI 创业与产品管理</h4>
+          <ul>
+            <li><strong>ENGR 245</strong>：Lean Launchpad 精益创业（冬/春 · 无先修课）</li>
+            <li><strong>EE 205</strong>：Product Management for Engineers in the Age of AI（冬季 · 面向工程硕博）</li>
+            <li><strong>MS&amp;E 275</strong>：Building the AI-Native Company 打造 AI 原生公司（冬季 · 需有 AI 开发经验）</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- V. Summary -->
+    <section id="summary">
+      <h2>V. 收官课核心要点速查表</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>核心板块</th>
+            <th>关键人物 / 概念</th>
+            <th>一句话核心启示</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>历史与硬件</strong></td>
+            <td>David Harold Blackwell · GPU · 黎曼猜想</td>
+            <td>AI 算力建立在先驱的数学遗产之上；既要警惕技术放大历史偏见，也要分清“AI 证明”与“人类理解”。</td>
+          </tr>
+          <tr>
+            <td><strong>版权与 IP</strong></td>
+            <td>Fair Use · 固定即版权 · 纯 AI 无版权 · 3 C's</td>
+            <td>人类固定在媒介的文字多受版权保护，纯 AI 产出不受保护；创作者呼吁 Consent / Credit / Compensation。</td>
+          </tr>
+          <tr>
+            <td><strong>社会与立法</strong></td>
+            <td>新闻业造血危机 · NCII · ROP · DEFIANCE/NO FAKES</td>
+            <td>AI 摘要冲击信息生产者的经济根基；现行公开权仅限商业用途，亟需针对非商业深度伪造的新立法。</td>
+          </tr>
+          <tr>
+            <td><strong>指数增长</strong></td>
+            <td>Bartlett 定律 · AI 每 5–6 个月翻倍 · NCMEC 警示</td>
+            <td>克服大脑的线性惯性，正视能力指数跃迁带来的政策滞后与安全暗面，对未来保持谦卑与警觉。</td>
+          </tr>
+          <tr>
+            <td><strong>终极锚点</strong></td>
+            <td>《伊甸之东》· 人类灵魂与自由意志</td>
+            <td>技术再狂飙，也要重新爱上真实的人类、艺术与面对面连接，持续深耕属于自己的学习与判断力。</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <footer>
+      <p>整理自 Stanford CS193T Lecture 09（Standing on Shoulders: Blackwell, Copyright, Exponential Growth &amp; Future Directions）官方 29 页 Slides 与 77 分钟收官课堂视频</p>
+    </footer>
+  </div>
+</body>
+</html>

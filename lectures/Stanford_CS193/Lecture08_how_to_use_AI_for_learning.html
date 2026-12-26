@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Stanford CS193T Lecture 08：Staying Sharp（用 AI 保持敏锐：学习科学、守住自我与透明披露）</title>
+  <style>
+    :root {
+      --bg: #f5f7fa;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --primary: #8c1515; /* Stanford Cardinal Red */
+      --primary-light: #fdf2f2;
+      --accent: #006cb8;
+      --accent-light: #eff6ff;
+      --green: #166534;
+      --green-bg: #f0fdf4;
+      --green-border: #86efac;
+      --warn-bg: #fffbeb;
+      --warn-border: #d97706;
+      --danger-bg: #fef2f2;
+      --danger-border: #dc2626;
+      --purple: #6b21a8;
+      --purple-bg: #faf5ff;
+      --purple-border: #d8b4fe;
+      --border: #e5e7eb;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.82;
+      padding: 2rem 1rem 4rem;
+    }
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+    }
+    header {
+      text-align: center;
+      margin-bottom: 2rem;
+      padding: 2.6rem 2rem;
+      background: var(--card);
+      border-radius: 12px;
+      border-top: 6px solid var(--primary);
+      box-shadow: 0 4px 18px rgba(0,0,0,0.05);
+    }
+    header .badge {
+      display: inline-block;
+      background: var(--primary-light);
+      color: var(--primary);
+      font-size: 0.85rem;
+      font-weight: 700;
+      padding: 0.25rem 0.85rem;
+      border-radius: 20px;
+      margin-bottom: 0.8rem;
+      letter-spacing: 0.5px;
+    }
+    header h1 {
+      font-size: 2rem;
+      color: #111827;
+      margin-bottom: 0.6rem;
+    }
+    header .subtitle {
+      color: var(--muted);
+      font-size: 1rem;
+    }
+    .toc {
+      background: var(--card);
+      padding: 1.5rem 2rem;
+      border-radius: 10px;
+      margin-bottom: 2rem;
+      border: 1px solid var(--border);
+    }
+    .toc h2 {
+      font-size: 1.12rem;
+      color: var(--primary);
+      border: none;
+      padding: 0;
+      margin-bottom: 0.8rem;
+    }
+    .toc ul {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 0.5rem 1.5rem;
+      list-style: none;
+      margin: 0;
+    }
+    .toc a {
+      color: var(--text);
+      text-decoration: none;
+      font-weight: 500;
+    }
+    .toc a:hover {
+      color: var(--primary);
+      text-decoration: underline;
+    }
+    section {
+      background: var(--card);
+      padding: 2.1rem 2.3rem;
+      border-radius: 12px;
+      margin-bottom: 2rem;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.03);
+      border: 1px solid var(--border);
+    }
+    h2 {
+      font-size: 1.48rem;
+      color: var(--primary);
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 0.55rem;
+      margin-bottom: 1.3rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+    h2 .time {
+      font-size: 0.85rem;
+      color: var(--muted);
+      font-weight: normal;
+      background: #f3f4f6;
+      padding: 0.15rem 0.65rem;
+      border-radius: 20px;
+    }
+    h3 {
+      font-size: 1.14rem;
+      color: #111827;
+      margin: 1.5rem 0 0.65rem;
+      border-left: 3.5px solid var(--accent);
+      padding-left: 0.65rem;
+    }
+    p { margin-bottom: 0.9rem; }
+    ul, ol { margin: 0.5rem 0 1.1rem 1.6rem; }
+    li { margin-bottom: 0.5rem; }
+    .term {
+      color: var(--accent);
+      font-weight: 700;
+      background: var(--accent-light);
+      padding: 0.05rem 0.4rem;
+      border-radius: 4px;
+    }
+    code.inline {
+      font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+      background: #f1f5f9;
+      color: #0f172a;
+      padding: 0.1rem 0.4rem;
+      border-radius: 4px;
+      font-size: 0.9em;
+    }
+    .figure-box {
+      background: #ffffff;
+      border: 1px solid #dbe2ea;
+      border-radius: 10px;
+      padding: 1.2rem 1rem 0.9rem;
+      margin: 1.3rem 0 1.5rem;
+      text-align: center;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+    }
+    .figure-box svg {
+      width: 100%;
+      height: auto;
+      max-width: 860px;
+      display: block;
+      margin: 0 auto;
+    }
+    .figure-caption {
+      font-size: 0.86rem;
+      color: var(--muted);
+      margin-top: 0.7rem;
+      padding-top: 0.5rem;
+      border-top: 1px dashed #e5e7eb;
+    }
+    blockquote {
+      background: var(--primary-light);
+      border-left: 4px solid var(--primary);
+      padding: 1rem 1.3rem;
+      margin: 1.2rem 0;
+      border-radius: 0 8px 8px 0;
+      color: #450a0a;
+      font-weight: 500;
+    }
+    blockquote .author {
+      display: block;
+      margin-top: 0.35rem;
+      font-size: 0.9rem;
+      font-weight: normal;
+      color: #7f1d1d;
+    }
+    .guideline-box {
+      background: linear-gradient(135deg, #fdf2f2 0%, #fffbeb 100%);
+      border: 2px solid var(--primary);
+      border-radius: 10px;
+      padding: 1.25rem 1.5rem;
+      margin: 1.2rem 0 1.4rem;
+    }
+    .guideline-box .tag {
+      display: inline-block;
+      background: var(--primary);
+      color: #ffffff;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 0.15rem 0.6rem;
+      border-radius: 4px;
+      margin-bottom: 0.5rem;
+      letter-spacing: 0.5px;
+    }
+    .guideline-box p {
+      margin-bottom: 0;
+      font-size: 1.03rem;
+      font-weight: 600;
+      color: #450a0a;
+    }
+    .info-box {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-left: 4px solid var(--accent);
+      border-radius: 6px;
+      padding: 1rem 1.3rem;
+      margin: 1rem 0 1.2rem;
+      font-size: 0.96rem;
+    }
+    .prompt-card {
+      background: var(--green-bg);
+      border: 1px solid var(--green-border);
+      border-left: 4px solid var(--green);
+      border-radius: 8px;
+      padding: 1rem 1.2rem;
+      font-size: 0.92rem;
+      color: #14532d;
+    }
+    .prompt-card h4 {
+      color: var(--green);
+      font-size: 0.96rem;
+      margin-bottom: 0.35rem;
+    }
+    .prompt-card p {
+      margin-bottom: 0;
+    }
+    .warn-box {
+      background: var(--warn-bg);
+      border: 1px dashed var(--warn-border);
+      border-radius: 8px;
+      padding: 1.2rem 1.4rem;
+      margin: 1.2rem 0;
+    }
+    .warn-box h3 {
+      margin-top: 0;
+      border-left: none;
+      padding-left: 0;
+      color: #b45309;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 1rem;
+      margin: 1rem 0;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 1rem;
+      margin: 1rem 0;
+    }
+    .mini-card {
+      background: #f9fafb;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1.15rem 1.3rem;
+    }
+    .mini-card h4 {
+      color: var(--primary);
+      margin-bottom: 0.45rem;
+      font-size: 1.02rem;
+    }
+    .pill-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.55rem;
+      margin: 0.9rem 0 1.2rem;
+    }
+    .pill {
+      background: var(--purple-bg);
+      border: 1px solid var(--purple-border);
+      color: var(--purple);
+      font-size: 0.88rem;
+      font-weight: 600;
+      padding: 0.3rem 0.75rem;
+      border-radius: 20px;
+    }
+    .pill.risk {
+      background: var(--warn-bg);
+      border-color: var(--warn-border);
+      color: #b45309;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 1rem 0 1.2rem;
+      font-size: 0.95rem;
+    }
+    th, td {
+      border: 1px solid var(--border);
+      padding: 0.75rem 1rem;
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      background: var(--primary-light);
+      color: var(--primary);
+      white-space: nowrap;
+    }
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-top: 2rem;
+    }
+    @media (max-width: 640px) {
+      section { padding: 1.4rem 1.1rem; }
+      header h1 { font-size: 1.6rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="badge">Stanford CS193T · Lecture 08 · Staying Sharp</div>
+      <h1>保持敏锐：如何善用 AI 促进学习与思维成长</h1>
+      <p class="subtitle">融合官方 27 页 PPT 图解（内嵌高清矢量 SVG）与 60 分钟课堂讲解 · 私教原则、布鲁姆分类法、迁移与挣扎、不可外包红线及透明披露</p>
+    </header>
+
+    <nav class="toc">
+      <h2>课程目录</h2>
+      <ul>
+        <li><a href="#roles">I. AI 在学习中的角色与“私教原则”</a></li>
+        <li><a href="#learning-science">II. 每个学习者必懂的教育学核心概念</a></li>
+        <li><a href="#voice">III. 守住你的声音：反外包 Prompt 与依赖日志</a></li>
+        <li><a href="#disclosure">IV. 披露与透明：从“红字羞耻”到营养成分表</a></li>
+        <li><a href="#summary">V. 全课核心要点速查表</a></li>
+      </ul>
+    </nav>
+
+    <!-- I. AI Roles in Learning -->
+    <section id="roles">
+      <h2>I. AI 在学习中的多元角色与“私教原则” <span class="time">Slides 1–5 · 00:00 - 07:55</span></h2>
+      <blockquote>
+        “All the world's a stage, and all the men and women merely players; they have their exits and their entrances, and one man in his time plays many parts.”
+        <span class="author">—— 莎士比亚《皆大欢喜》（As You Like It, Act II, Scene VII, c. 1599）</span>
+      </blockquote>
+
+      <h3>1. 跳出“代写作业”：AI 可以扮演哪些促学角色？</h3>
+      <p>直接把作业题贴给 AI 说“帮我做了”是最糟糕的用法——那是在<strong>抹除学习（Erasing learning）</strong>。剔除这类明显作弊行为后，AI 在学习中其实能扮演一整套善意的促学角色（Slide 4）：</p>
+      <div class="pill-wrap">
+        <span class="pill">预提交评分员（Grader）</span>
+        <span class="pill">反馈生成器（Feedback generator）</span>
+        <span class="pill">文字润色（Copy editor）</span>
+        <span class="pill">阅读摘要生成（Reading summary）</span>
+        <span class="pill">练习题生成器（Practice questions）</span>
+        <span class="pill">头脑风暴搭档（Brainstormer）</span>
+        <span class="pill">辩论陪练（Debate spar partner）</span>
+        <span class="pill">文献地图检索（Identify sources）</span>
+        <span class="pill">概念重讲师（Concept explainer）</span>
+        <span class="pill">无障碍学习辅助（Accessibility aid）</span>
+      </div>
+
+      <div class="info-box">
+        <strong>课堂同学分享的“阶梯式脚手架（Stair-step Scaffolding）”复习法：</strong><br>
+        面对老师提供的 3 套往年模拟卷，第 1 套让 AI 深度手把手带你过公式和难点；第 2 套只在卡壳处让 AI 轻度引导；第 3 套完全脱离 AI 独立完成——随着熟练度提升，逐步撤掉 AI 拐杖。
+      </div>
+
+      <h3>2. 反直觉的核心准则：好 AI 应该像一位严厉的健身私教（Slides 4–5）</h3>
+      <div class="guideline-box">
+        <span class="tag">CORE GUIDELINE</span>
+        <p>为了最大化学习效果，你对 AI 的使用应当让你在同一个任务上：<strong>花更多时间（spend more time）、更努力（work harder）、经历更多挣扎（struggle more）</strong>。</p>
+      </div>
+      <p>人们往往在死线逼近时把 AI 当成“省时间、少受苦”的止痛药；但就像<strong>体能训练</strong>一样，你绝不可能靠“对自己放水”练出肌肉。好的私人教练（或者报一门定期打卡的健身课）之所以对你有益，正是因为它逼你<strong>练得更频、练得更久、在你想放弃时吼着让你多举最后那一下</strong>。请用同样的标准审视你引入学习生活的所有 AI 工具。</p>
+    </section>
+
+    <!-- II. Education Concepts -->
+    <section id="learning-science">
+      <h2>II. 每个学习者必懂的教育学与学习科学概念 <span class="time">Slides 6–15 · 07:55 - 34:07</span></h2>
+      <blockquote>
+        “Learning results from what the student does and thinks and only from what the student does and thinks. The teacher can advance learning only by influencing what the student does to learn.”（学习仅仅源于学生自己的行动与思考；教师促进学习的唯一方式，是影响学生为了学习而去做什么。）
+        <span class="author">—— 赫伯特·西蒙（Herbert Simon，认知科学奠基人，转引自《How Learning Works》, 2010）</span>
+      </blockquote>
+      <p>真正必须发生物理改变的，是<strong>你颅骨里的神经元</strong>。看着老师在黑板上行云流水地解题（或看着 AI 瞬间吐出答案），如果没能触发你自己的大脑活动，学习就等于零。</p>
+
+      <h3>1. 布鲁姆分类法（Bloom's Taxonomy）与隐蔽的“AI 降级陷阱”（Slides 7–10）</h3>
+      <p>教育心理学家 Benjamin Bloom（1956 提出，2001 修订）回答了一个根本问题：<strong>什么才叫“学会了”？</strong> 仅仅问“这个知识点考不考”远远不够，你必须知道自己被期望达到六层金字塔中的哪一层深度。</p>
+      <ul>
+        <li><strong>经典错觉（Understand ≠ Apply）：</strong>看着往年模拟卷的参考答案频频点头“我都懂了”，只是停留在第 2 层 <strong>Understand（理解）</strong>，离考场要求的第 3 层 <strong>Apply（应用）</strong> 差了一大截。</li>
+        <li><strong>更隐蔽的 AI 陷阱（“善意”使用 AI 反而悄悄降维）：</strong>在没有 AI 的年代，如果老师没发模拟卷，你为了备考必须通读全学期资料（<strong>Analyze</strong>）、判断老师反复强调的重点（<strong>Evaluate</strong>）、自己出预测题（<strong>Create</strong>）再自己做并验算（<strong>Apply + Evaluate</strong>）。如今你把 PPT 扔给 AI 说“帮我出 3 套模拟卷和答案”，哪怕你非常自律地自己做完了题，你也被悄悄锁死在了底部的 <strong>Understand / Apply</strong> 两层——高阶的综合分析与创造训练全被 AI 悄悄代劳了！</li>
+      </ul>
+
+      <div class="figure-box">
+        <svg viewBox="0 0 860 315" xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, sans-serif">
+          <!-- Pyramid Tiers (Bottom to Top) -->
+          <!-- Remember -->
+          <polygon points="100,285 410,285 385,243 125,243" fill="#818cf8" stroke="#ffffff" stroke-width="2"/>
+          <text x="255" y="270" text-anchor="middle" font-size="13.5" font-weight="700" fill="#ffffff">1. Remember（记忆）</text>
+
+          <!-- Understand -->
+          <polygon points="125,243 385,243 360,201 150,201" fill="#60a5fa" stroke="#ffffff" stroke-width="2"/>
+          <text x="255" y="228" text-anchor="middle" font-size="13.5" font-weight="700" fill="#ffffff">2. Understand（理解）</text>
+
+          <!-- Apply -->
+          <polygon points="150,201 360,201 335,159 175,159" fill="#34d399" stroke="#ffffff" stroke-width="2"/>
+          <text x="255" y="186" text-anchor="middle" font-size="13.5" font-weight="700" fill="#064e3b">3. Apply（应用）</text>
+
+          <!-- Analyze -->
+          <polygon points="175,159 335,159 310,117 200,117" fill="#a3e635" stroke="#ffffff" stroke-width="2"/>
+          <text x="255" y="144" text-anchor="middle" font-size="13.5" font-weight="700" fill="#365314">4. Analyze（分析）</text>
+
+          <!-- Evaluate -->
+          <polygon points="200,117 310,117 285,75 225,75" fill="#facc15" stroke="#ffffff" stroke-width="2"/>
+          <text x="255" y="102" text-anchor="middle" font-size="13.5" font-weight="700" fill="#713f12">5. Evaluate（评估）</text>
+
+          <!-- Create -->
+          <polygon points="225,75 285,75 255,28" fill="#f87171" stroke="#ffffff" stroke-width="2"/>
+          <text x="255" y="65" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff">6. Create</text>
+
+          <!-- Left Bracket: With AI -->
+          <path d="M 115 240 L 82 240 L 82 162 L 138 162" fill="none" stroke="#dc2626" stroke-width="2.5"/>
+          <rect x="8" y="176" width="68" height="48" rx="6" fill="#fef2f2" stroke="#dc2626"/>
+          <text x="42" y="196" text-anchor="middle" font-size="10.5" font-weight="700" fill="#b91c1c">AI 出题</text>
+          <text x="42" y="213" text-anchor="middle" font-size="10" fill="#991b1b">止步 2–3 层</text>
+
+          <!-- Right Bracket: Pre-AI Self-Study -->
+          <path d="M 300 34 L 440 34 L 440 198 L 368 198" fill="none" stroke="#166534" stroke-width="2.5"/>
+          <rect x="454" y="34" width="388" height="118" rx="8" fill="#f0fdf4" stroke="#16a34a" stroke-width="1.5"/>
+          <text x="648" y="57" text-anchor="middle" font-size="12.5" font-weight="700" fill="#166534">Pre-AI 自主备考（被迫攀登 3–6 层高阶认知）</text>
+          <text x="468" y="80" font-size="11.2" fill="#14532d">• <tspan font-weight="700">Analyze：</tspan>通盘梳理全部讲义，归纳知识脉络</text>
+          <text x="468" y="100" font-size="11.2" fill="#14532d">• <tspan font-weight="700">Evaluate：</tspan>判断老师反复强调的核心优先级</text>
+          <text x="468" y="120" font-size="11.2" fill="#14532d">• <tspan font-weight="700">Create：</tspan>自己设计逼真的模拟题预测考点</text>
+          <text x="468" y="140" font-size="11.2" fill="#14532d">• <tspan font-weight="700">Apply &amp; Evaluate：</tspan>独立解题并严密自检对错</text>
+
+          <!-- Bottom Right Callout: Classic Illusion -->
+          <rect x="454" y="168" width="388" height="116" rx="8" fill="#fffbeb" stroke="#d97706" stroke-width="1.5"/>
+          <text x="648" y="191" text-anchor="middle" font-size="12.5" font-weight="700" fill="#b45309">⚠️ 师生“隐形鸿沟（The Gap）”的根源</text>
+          <text x="468" y="214" font-size="11.2" fill="#78350f">• 学生以为让 AI 出卷自己做是非常负责的促学方式；</text>
+          <text x="468" y="234" font-size="11.2" fill="#78350f">• 老师却抱怨“这届学生不如以前”，把锅全甩给 AI；</text>
+          <text x="468" y="254" font-size="11.2" font-weight="700" fill="#92400e">• 真相：双方都没意识到旧考试机制在“台面之下”</text>
+          <text x="468" y="272" font-size="11.2" font-weight="700" fill="#92400e">  原本隐性倒逼了 4–6 层的高阶思考，亟需公开沟通！</text>
+        </svg>
+        <div class="figure-caption">图 1：布鲁姆分类法（2001 修订版）与 AI 时代最隐蔽的“高阶认知流失”鸿沟（复刻自 Slides 7–10）</div>
+      </div>
+
+      <div class="info-box">
+        <strong>💡 延伸思考：考前“划重点”为何像 AI 代出题？vs. “一页 A4 小抄”的巧思</strong>
+        <p style="margin-top:0.5rem;">按照布鲁姆分类法的逻辑，老师在考前过度“划重点”（甚至直接圈定复习提纲和原题题库），本质上和“把 PPT 扔给 AI 出模拟卷”的副作用如出一辙——<strong>替学生干掉了第 4～6 层最累、但最值钱的脑力活</strong>：</p>
+        <ul style="margin:0.4rem 0 0.7rem 1.4rem;">
+          <li><strong>剥夺 Analyze（分析）：</strong>原本需要自己把零散知识点摊开梳理脉络、分辨主干与枝叶，如今直接被省去。</li>
+          <li><strong>剥夺 Evaluate（评估）：</strong>老师直接替学生排好了知识点优先级，剥夺了自主判断“什么最重要”的训练。</li>
+          <li><strong>消解 Create（创造）：</strong>考察范围极度收窄后，最优策略退化为死记硬背（Remember）与套模板（Apply），不再需要构建知识框架或出题自测。</li>
+        </ul>
+        <p style="margin-bottom:0.5rem;"><strong>辩证看待：</strong>对信息量巨大的入门课（目标本就在 1～3 层），适度指明方向能防止新手过载；但现实中很多过度划重点只是为了控制挂科率与照顾评教，恰好印证了当师生只盯着分数和表面产物（Artifact）时，高阶思维训练就会悄悄缩水。</p>
+        <p style="margin-bottom:0;"><strong>把 4～6 层还给学生的经典设计——“一页 A4 手写小抄（Cheat Sheet）”：</strong>欧美许多硬核课程考前绝不划重点，但允许学生自制一页 A4 小抄带进考场。表面像“放水”，实则极高明：受限于有限版面，学生被迫自主完成 <strong>Analyze（归纳结构）→ Evaluate（取舍轻重）→ Create（浓缩重构）</strong>——往往等小抄写完，知识早已刻进脑海，考场上反而用不上了。</p>
+      </div>
+
+
+      <h3>2. 弥合鸿沟（Mind the Gap）：教师与学生各自的责任（Slides 11–12）</h3>
+      <div class="grid-2">
+        <div class="mini-card">
+          <h4>教师需要做什么（Faculty）</h4>
+          <ul style="margin-bottom:0;">
+            <li>反思过去未明说的“隐性教学契约”到底在训练什么能力。</li>
+            <li>主动向学生讲清作业背后的 <strong>Why</strong>（期望达到布鲁姆哪一层）以及能通向该目标的 <strong>How</strong>。</li>
+            <li>承认世界已变，主动更新教学设计；赢得学生信任——让他们相信你要求“更难更慢”是出于好私教的善意，而非守旧。</li>
+            <li><em>课堂学生补充建议：</em>期初师生共商 AI 规范、别搞“零 AI 一刀切”、给出苏格拉底式引导 Prompt、回归口试/纸笔重质不重量。</li>
+          </ul>
+        </div>
+        <div class="mini-card">
+          <h4>学生需要做什么（Students）</h4>
+          <ul style="margin-bottom:0;">
+            <li><strong>认清“产物（Artifact）”从来不是目的：</strong>讲师教了 13 年编程，手里有几千份《打砖块 Breakout》游戏代码，她根本不缺你的那一份——有价值的是你思考、编写和 Debug 的大脑重塑过程。</li>
+            <li>练就穿透表面要求、看清作业深层教学意图的眼力。</li>
+            <li>围绕目标布鲁姆层级主动设计自己的 AI 辅助学习法。</li>
+            <li><strong>开口发问（Ask!）：</strong>如果老师没讲清作业目的，完全可以礼貌询问，这反而能推动教师反思。</li>
+          </ul>
+        </div>
+      </div>
+
+      <h3>3. 迁移能力、建设性挣扎与预期落空（Slides 13–15）</h3>
+      <div class="grid-3">
+        <div class="mini-card" style="border-top:4px solid #006cb8;">
+          <h4>🔄 迁移能力（Transfer）</h4>
+          <p style="font-size:0.92rem;">把在场景 A 学到的概念应用到表面迥异的场景 B（例如 CS106A 里遍历图片像素加滤镜 vs. 遍历数据矩阵做分析——专家一眼看出是同一回事，新手却容易被表象迷惑）。<strong>高迁移能力是界定“专家”的核心标准。</strong></p>
+          <p style="font-size:0.88rem;color:#006cb8;margin-bottom:0;"><strong>AI 练法：</strong>让 AI 生成不同表象语境的变体题，熟练后再生成“混合多概念”的乱序题，强迫自己判断该套用哪个底层模型。</p>
+        </div>
+        <div class="mini-card" style="border-top:4px solid #d97706;">
+          <h4>🏋️ 建设性挣扎（Productive Struggle）</h4>
+          <p style="font-size:0.92rem;">那些看似“原地打转、浪费时间”的卡壳期，恰恰是神经元反复激发直至最终建立新连接的物理重塑期（如同肌肉纤维撕裂生长）。正如《探险活宝》老皮所说：<em>“搞砸某件事，是变得有点擅长它的第一步。”</em></p>
+          <p style="font-size:0.88rem;color:#b45309;margin-bottom:0;"><strong>警示：</strong>别以“省时间”为名用 AI 绕过这种“第二类快乐（Type 2 fun）”，否则虚度大学四年才是最大的浪费。</p>
+        </div>
+        <div class="mini-card" style="border-top:4px solid #dc2626;">
+          <h4>⚡ 预期落空（Expectation Failure）</h4>
+          <p style="font-size:0.92rem;">恐慌和恐惧会抑制学习，但<strong>适度的错愕与挫败感</strong>却是生理层面的超强学习催化剂——当你满怀信心选了 C，结果公布是 A，大脑在进化本能驱动下会瞬间进入高吸收状态，死死刻住缺失的那块拼图。</p>
+          <p style="font-size:0.88rem;color:#b91c1c;margin-bottom:0;"><strong>AI 练法：</strong>让 AI 专门出那种<em>“我以为自己肯定会、结果却会惊讶地做错”</em>的刁钻陷阱题。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- III. Preserving Your Voice -->
+    <section id="voice">
+      <h2>III. 守住你的声音：反外包 Prompt、红线与依赖日志 <span class="time">Slides 16–21 · 34:07 - 49:45</span></h2>
+      <blockquote>
+        “I have confidence in me!”（我对自己有信心！）
+        <span class="author">—— 玛丽亚，《音乐之声》（The Sound of Music, 1965）</span>
+      </blockquote>
+
+      <h3>1. 让 AI 逼你“更努力”的 6 个实战 Prompt 范例（Slide 17）</h3>
+      <div class="grid-2">
+        <div class="prompt-card">
+          <h4>① 只挑刺、不代改</h4>
+          <p>“这是我写的初稿。指出其中最薄弱的部分。<strong>不要给出修改方案</strong>，只告诉我下一步该把注意力放在哪。”（逼自己直面潜意识里想糊弄过去的软肋）</p>
+        </div>
+        <div class="prompt-card">
+          <h4>② 逼问至认知边界</h4>
+          <p>“就这个主题对我进行深度访谈，不断追问，直到把我逼到‘彻底答不上来、不知道自己在说什么’的极限位置。”</p>
+        </div>
+        <div class="prompt-card">
+          <h4>③ 挖掘盲区文献（致敬第 4 课 Markus Covert）</h4>
+          <p>“这是我的初稿和参考文献列表。请推荐至少 5 篇我漏掉的重要相关文献。”</p>
+        </div>
+        <div class="prompt-card">
+          <h4>④ 模拟高压奖学金/求职面试</h4>
+          <p>“我明天面试某 Fellowship，附上简历和岗位说明。列出 10 个最能质疑我资历的刁钻问题，并进行角色扮演：每当我辩护时，继续深挖追问。”</p>
+        </div>
+        <div class="prompt-card">
+          <h4>⑤ 预演“吹毛求疵的评审委员”</h4>
+          <p>“评审团里有位委员极其严苛，无论作品多好都能挑出毛病。如果我就这样交稿，预测他可能给出的至少 10 条负面批评。”</p>
+        </div>
+        <div class="prompt-card">
+          <h4>⑥ 给课程主动“加餐升级”</h4>
+          <p>“这是我本学期研讨课的阅读清单。我想把难度再提一个档次：如果这门课拉长成一个完整学期，老师还会多加哪 15 篇进阶文献？”</p>
+        </div>
+      </div>
+
+      <h3>2. 划定“不可外包区（No-Delegation Zones）”与 AI 依赖日志（Slides 18–19）</h3>
+      <ul>
+        <li><strong>超级用户访谈启示：</strong>即便在全面推行“大象与金鱼”模式、人类甚至不用亲手写一行代码的顶级软件团队里，不同工程师交付代码的速度与质量依然存在<strong>数倍差距</strong>——<strong>人带给工具的思考与语境，在 AI 极繁主义职场中依然是核心分水岭。</strong></li>
+        <li><strong>职业与生活红线：</strong>多找你向往的行业前辈做信息访谈，确定哪些核心肌肉绝不能外包（例如纯工程师或许可以把 PPT 美化交给 AI，但任何想从事设计的人都该把每次做 PPT 当成日常练兵）。生活里同样要有红线——讲师提到一位在领英炫耀全面自动化生活的前学生，清单里竟赫然写着<strong>“用 AI 智能体在群聊里逗朋友们开心”</strong>，令人不寒而栗。</li>
+        <li><strong><span class="term">AI Dependency Log（AI 依赖日志）</span>：</strong>借用正式项目管理与风险管理中的“依赖项追踪”概念（把任何外部依赖都视为潜在风险源）。定期轻量记录自己用 AI 干了哪些活（甚至可以直接让 AI 总结你的历史聊天记录来生成日志），反思：<em>哪些旧技能正在萎缩？哪些该练的新技能没练？哪些高阶布鲁姆层级被跳过了？</em></li>
+      </ul>
+
+      <h3>3. 新手外包 vs. 专家外包：动态变化的负责任标准（Slides 20–21）</h3>
+      <div class="warn-box">
+        <h3>同一个动作，风险天差地别：30 年教授 vs. 编程新生</h3>
+        <p>拥有 30 年经验、教过上万名学生的讲师，和一名刚学编程的新生，同一周都用 Claude Code 生成了 <strong>5 次</strong>同类代码——<strong>影响一样吗？完全不一样！</strong></p>
+        <ul style="margin-bottom:0;">
+          <li><strong>负责任地使用 AI 是一个随经验移动的靶心（Moving Target）：</strong>专家让 AI 代写已烂熟于心的模块，与新手跳过基本功直接代写，代价截然不同。</li>
+          <li><strong>专家也并非免疫：</strong>讲师访谈的众多业界资深工程师惊讶地发现，写代码并不像“骑自行车”那样永不遗忘——用了一整年 AI 编程后，他们也开始出现明显的<strong>技能退化（Atrophy）</strong>！</li>
+          <li><strong>角色谱系再审视（Slide 21）：</strong>对于“生成完整初稿供人修改”“大纲扩写成正文”“大纲直接生成 PPT”等灰色地带，从“完全可以”到“绝不可接受”，新手与专家的刻度应当有所不同。</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- IV. Disclosure -->
+    <section id="disclosure">
+      <h2>IV. 披露与透明：从“红字羞耻”到“营养成分表” <span class="time">Slides 22–26 · 49:45 - 60:17</span></h2>
+      <blockquote>
+        “Be true! Be true! Be true! Show freely to the world, if not your worst, yet some trait whereby the worst may be inferred!”（真诚！真诚！真诚！向世界坦荡展示吧，即便不是你最糟的一面，也要露出足以窥见真相的端倪！）
+        <span class="author">—— 霍桑《红字》（The Scarlet Letter, 1850）</span>
+      </blockquote>
+
+      <div class="guideline-box">
+        <span class="tag">TRANSPARENCY GUT CHECK</span>
+        <p><strong>披露你的 AI 使用。</strong>如果向周围人坦白你用了 AI 会让他们感到不悦或被冒犯，那么无论你披露与否，这件事本身大概率就不该用 AI。（如同儿时主日学的检验法：<em>如果不敢让父母知道，就别做。</em>）</p>
+      </div>
+      <p><em>（以身作则的示范：讲师在 Slide 23 借用《红字》中胸前戴着猩红“AI”字母的海丝特·白兰插画，并坦诚披露——这是整门课所有 PPT 中唯一一张由 AI 生成的图片，使用 Google Nano Banana 2.1 制作。）</em></p>
+
+      <h3>1. 如何写一份高质量的 AI 披露声明？（Slide 24）</h3>
+      <p>不要只在脚注里敷衍一句“本文使用了 Gemini”（读者根本不知道你是只查了拼写，还是让它写了整篇论文）。好的披露应该像食品包装上的<strong>营养成分表（Nutrition Label）</strong>一样清晰、具体、可复现：</p>
+      <ul>
+        <li><strong>标明具体模型与版本号</strong>（如 ChatGPT-4 / Claude Opus 5.5）；</li>
+        <li><strong>精确说明使用性质与环节</strong>（润色语法？画图分析数据？还是用 LLM-as-Judge 做社媒情感分析？）；</li>
+        <li><strong>交代相关伦理考量</strong>（例如使用大模型做科研标注时的潜在偏见）；</li>
+        <li><strong>明确作者负全责，并说明你亲自履责的核验步骤</strong>。</li>
+      </ul>
+
+      <div class="info-box">
+        <strong>规范披露模板（摘自 Scandinavian University Press 作者指南）：</strong><br>
+        <em>“During the preparation of this work, the authors used ChatGPT-4 and CoPilot in order to copy edit the manuscript. After using these tools, the authors reviewed and edited the content as needed. The authors take full responsibility for the content of the publication.”</em>
+      </div>
+
+      <h3>2. 社区规范、对等透明与 AI 厂商的 Model Cards（Slides 25–26）</h3>
+      <div class="figure-box">
+        <svg viewBox="0 0 860 220" xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, sans-serif">
+          <!-- Left: Scarlet Letter -->
+          <rect x="20" y="16" width="245" height="188" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+          <text x="142" y="42" text-anchor="middle" font-size="13.5" font-weight="700" fill="#991b1b">✗ “红字 A”孤立羞耻模式</text>
+          <text x="142" y="72" text-anchor="middle" font-size="11.5" fill="#7f1d1d">缺乏社区标准与统一表单</text>
+          <text x="142" y="96" text-anchor="middle" font-size="11.5" fill="#7f1d1d">单独披露者反而显得刺眼、遭羞辱</text>
+          <text x="142" y="120" text-anchor="middle" font-size="11.5" fill="#7f1d1d">→ 倒逼全员保持沉默与隐瞒</text>
+          <rect x="42" y="142" width="200" height="44" rx="6" fill="#fee2e2" stroke="#f87171"/>
+          <text x="142" y="169" text-anchor="middle" font-size="11.5" font-weight="700" fill="#b91c1c">“对 AI 使用保持沉默永远不健康”</text>
+
+          <!-- Middle: Community Reciprocity -->
+          <rect x="295" y="16" width="255" height="188" rx="10" fill="#eff6ff" stroke="#006cb8" stroke-width="2"/>
+          <text x="422" y="42" text-anchor="middle" font-size="13.5" font-weight="700" fill="#006cb8">✓ 标准化披露与对等透明</text>
+          <text x="422" y="72" text-anchor="middle" font-size="11.5" fill="#1e3a8a">• 建立统一的清单、表格与引用规范</text>
+          <text x="422" y="96" text-anchor="middle" font-size="11.5" fill="#1e3a8a">  （学术期刊、新闻业、政治广告）</text>
+          <text x="422" y="124" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1e40af">• 对等透明（Reciprocity）：</text>
+          <text x="422" y="146" text-anchor="middle" font-size="11" fill="#1e3a8a">要求学生标注 AI，教师也应在课件</text>
+          <text x="422" y="166" text-anchor="middle" font-size="11" fill="#1e3a8a">与批改中如实标注（规则可因新手/</text>
+          <text x="422" y="186" text-anchor="middle" font-size="11" fill="#1e3a8a">专家而异，但透明度必须对等！）</text>
+
+          <!-- Right: Model Cards -->
+          <rect x="580" y="16" width="260" height="188" rx="10" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/>
+          <text x="710" y="42" text-anchor="middle" font-size="13.5" font-weight="700" fill="#166534">📋 厂商的“营养表”：Model Cards</text>
+          <text x="710" y="65" text-anchor="middle" font-size="10.5" fill="#15803d">（Margaret Mitchell &amp; Timnit Gebru 提出）</text>
+          <text x="596" y="92" font-size="11.2" fill="#14532d">• <tspan font-weight="700">基础信息：</tspan>架构、算法、版本号</text>
+          <text x="596" y="114" font-size="11.2" fill="#14532d">• <tspan font-weight="700">训练数据：</tspan>来源、预处理与版权溯源</text>
+          <text x="596" y="136" font-size="11.2" fill="#14532d">• <tspan font-weight="700">评测表现：</tspan>跨种族/性别/文化偏见测试</text>
+          <text x="596" y="158" font-size="11.2" fill="#14532d">• <tspan font-weight="700">适用边界：</tspan>目标领域与禁止用途</text>
+          <text x="710" y="188" text-anchor="middle" font-size="10.5" font-weight="600" fill="#166534">（正面案例：Anthropic 公开 System Prompt）</text>
+        </svg>
+        <div class="figure-caption">图 2：从“单打独斗的羞耻感”走向“社区标准化 + 师生对等透明 + 厂商 Model Cards”的健康透明生态（Slides 23–26）</div>
+      </div>
+    </section>
+
+    <!-- V. 速查表 -->
+    <section id="summary">
+      <h2>V. 全课核心要点速查表</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>核心模块</th>
+            <th>关键概念</th>
+            <th>一句话实战准则</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>学习角色</strong></td>
+            <td>私教原则 / 阶梯脚手架</td>
+            <td>好 AI 应让你花更多时间、更努力、更挣扎；熟练后逐步撤掉 AI 拐杖。</td>
+          </tr>
+          <tr>
+            <td><strong>学习科学</strong></td>
+            <td>布鲁姆分类法 / 迁移 / 建设性挣扎 / 预期落空</td>
+            <td>警惕“看懂答案”和“AI 代出卷”带来的认知降维；主动拥抱卡壳与做错时的惊愕感，练习跨表象迁移。</td>
+          </tr>
+          <tr>
+            <td><strong>师生共责</strong></td>
+            <td>产物非目的 / Mind the Gap</td>
+            <td>作业产物本身毫无价值，大脑重塑才是目的；主动追问作业背后的 Why 并对齐目标布鲁姆层级。</td>
+          </tr>
+          <tr>
+            <td><strong>守住自我</strong></td>
+            <td>不可外包红线 / AI 依赖日志 / 新手 vs. 专家</td>
+            <td>定期用依赖日志审计技能萎缩；牢记负责任的标准随经验动态变化，核心能力绝不外包。</td>
+          </tr>
+          <tr>
+            <td><strong>透明披露</strong></td>
+            <td>营养成分表式声明 / 对等透明 / Model Cards</td>
+            <td>具体写明模型版本、用途、伦理与人工核验；推动社区标准化披露，并要求厂商公开 Model Cards。</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <footer>
+      <p>整理自 Stanford CS193T Lecture 08（Staying Sharp: How to Use AI for Learning）官方 27 页 Slides 与 60 分钟课堂视频</p>
+    </footer>
+  </div>
+</body>
+</html>
