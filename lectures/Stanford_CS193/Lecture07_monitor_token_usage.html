@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Stanford CS193T Lecture 07：Count the Cost（Token 账单、能耗、模型选型与 API Keys）</title>
+  <style>
+    :root {
+      --bg: #f5f7fa;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --primary: #8c1515; /* Stanford Cardinal Red */
+      --primary-light: #fdf2f2;
+      --accent: #006cb8;
+      --accent-light: #eff6ff;
+      --green: #166534;
+      --green-bg: #f0fdf4;
+      --green-border: #86efac;
+      --warn-bg: #fffbeb;
+      --warn-border: #d97706;
+      --danger-bg: #fef2f2;
+      --danger-border: #dc2626;
+      --purple: #6b21a8;
+      --purple-bg: #faf5ff;
+      --border: #e5e7eb;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.82;
+      padding: 2rem 1rem 4rem;
+    }
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+    }
+    header {
+      text-align: center;
+      margin-bottom: 2rem;
+      padding: 2.6rem 2rem;
+      background: var(--card);
+      border-radius: 12px;
+      border-top: 6px solid var(--primary);
+      box-shadow: 0 4px 18px rgba(0,0,0,0.05);
+    }
+    header .badge {
+      display: inline-block;
+      background: var(--primary-light);
+      color: var(--primary);
+      font-size: 0.85rem;
+      font-weight: 700;
+      padding: 0.25rem 0.85rem;
+      border-radius: 20px;
+      margin-bottom: 0.8rem;
+      letter-spacing: 0.5px;
+    }
+    header h1 {
+      font-size: 2rem;
+      color: #111827;
+      margin-bottom: 0.6rem;
+    }
+    header .subtitle {
+      color: var(--muted);
+      font-size: 1rem;
+    }
+    .toc {
+      background: var(--card);
+      padding: 1.5rem 2rem;
+      border-radius: 10px;
+      margin-bottom: 2rem;
+      border: 1px solid var(--border);
+    }
+    .toc h2 {
+      font-size: 1.12rem;
+      color: var(--primary);
+      border: none;
+      padding: 0;
+      margin-bottom: 0.8rem;
+    }
+    .toc ul {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 0.5rem 1.5rem;
+      list-style: none;
+      margin: 0;
+    }
+    .toc a {
+      color: var(--text);
+      text-decoration: none;
+      font-weight: 500;
+    }
+    .toc a:hover {
+      color: var(--primary);
+      text-decoration: underline;
+    }
+    section {
+      background: var(--card);
+      padding: 2.1rem 2.3rem;
+      border-radius: 12px;
+      margin-bottom: 2rem;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.03);
+      border: 1px solid var(--border);
+    }
+    h2 {
+      font-size: 1.48rem;
+      color: var(--primary);
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 0.55rem;
+      margin-bottom: 1.3rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+    h2 .time {
+      font-size: 0.85rem;
+      color: var(--muted);
+      font-weight: normal;
+      background: #f3f4f6;
+      padding: 0.15rem 0.65rem;
+      border-radius: 20px;
+    }
+    h3 {
+      font-size: 1.14rem;
+      color: #111827;
+      margin: 1.5rem 0 0.65rem;
+      border-left: 3.5px solid var(--accent);
+      padding-left: 0.65rem;
+    }
+    p { margin-bottom: 0.9rem; }
+    ul, ol { margin: 0.5rem 0 1.1rem 1.6rem; }
+    li { margin-bottom: 0.5rem; }
+    .term {
+      color: var(--accent);
+      font-weight: 700;
+      background: var(--accent-light);
+      padding: 0.05rem 0.4rem;
+      border-radius: 4px;
+    }
+    code.inline {
+      font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+      background: #f1f5f9;
+      color: #0f172a;
+      padding: 0.1rem 0.4rem;
+      border-radius: 4px;
+      font-size: 0.9em;
+    }
+    pre.code-block {
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 1.1rem 1.35rem;
+      border-radius: 8px;
+      overflow-x: auto;
+      font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+      font-size: 0.86rem;
+      line-height: 1.55;
+      margin: 0.9rem 0 1.2rem;
+    }
+    pre.code-block .hl-danger {
+      background: rgba(220, 38, 38, 0.35);
+      color: #fecaca;
+      display: block;
+      margin: 0 -1.35rem;
+      padding: 0 1.35rem;
+      border-left: 3px solid #ef4444;
+    }
+    .figure-box {
+      background: #ffffff;
+      border: 1px solid #dbe2ea;
+      border-radius: 10px;
+      padding: 1.2rem 1rem 0.9rem;
+      margin: 1.3rem 0 1.5rem;
+      text-align: center;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+    }
+    .figure-box svg {
+      width: 100%;
+      height: auto;
+      max-width: 860px;
+      display: block;
+      margin: 0 auto;
+    }
+    .figure-caption {
+      font-size: 0.86rem;
+      color: var(--muted);
+      margin-top: 0.7rem;
+      padding-top: 0.5rem;
+      border-top: 1px dashed #e5e7eb;
+    }
+    blockquote {
+      background: var(--primary-light);
+      border-left: 4px solid var(--primary);
+      padding: 1rem 1.3rem;
+      margin: 1.2rem 0;
+      border-radius: 0 8px 8px 0;
+      color: #450a0a;
+      font-weight: 500;
+    }
+    blockquote .author {
+      display: block;
+      margin-top: 0.35rem;
+      font-size: 0.9rem;
+      font-weight: normal;
+      color: #7f1d1d;
+    }
+    .info-box {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-left: 4px solid var(--accent);
+      border-radius: 6px;
+      padding: 1rem 1.3rem;
+      margin: 1rem 0 1.2rem;
+      font-size: 0.96rem;
+    }
+    .warn-box {
+      background: var(--warn-bg);
+      border: 1px dashed var(--warn-border);
+      border-radius: 8px;
+      padding: 1.2rem 1.4rem;
+      margin: 1.2rem 0;
+    }
+    .warn-box h3 {
+      margin-top: 0;
+      border-left: none;
+      padding-left: 0;
+      color: #b45309;
+    }
+    .danger-box {
+      background: var(--danger-bg);
+      border: 1px solid #fecaca;
+      border-left: 4px solid var(--danger-border);
+      border-radius: 8px;
+      padding: 1.2rem 1.4rem;
+      margin: 1.2rem 0;
+    }
+    .danger-box h3 {
+      margin-top: 0;
+      border-left: none;
+      padding-left: 0;
+      color: #b91c1c;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 1rem;
+      margin: 1rem 0;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 1rem;
+      margin: 1rem 0;
+    }
+    .mini-card {
+      background: #f9fafb;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1.15rem 1.3rem;
+    }
+    .mini-card h4 {
+      color: var(--primary);
+      margin-bottom: 0.45rem;
+      font-size: 1.02rem;
+    }
+    .stat-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 0.9rem;
+      margin: 1.1rem 0 1.3rem;
+    }
+    .stat-card {
+      background: #fdf2f2;
+      border: 1px solid #fecaca;
+      border-radius: 10px;
+      padding: 1rem 1.1rem;
+      text-align: center;
+    }
+    .stat-card .num {
+      font-size: 1.75rem;
+      font-weight: 800;
+      color: var(--primary);
+      line-height: 1.2;
+      margin-bottom: 0.3rem;
+    }
+    .stat-card .desc {
+      font-size: 0.86rem;
+      color: #450a0a;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 1rem 0 1.2rem;
+      font-size: 0.95rem;
+    }
+    th, td {
+      border: 1px solid var(--border);
+      padding: 0.75rem 1rem;
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      background: var(--primary-light);
+      color: var(--primary);
+      white-space: nowrap;
+    }
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-top: 2rem;
+    }
+    @media (max-width: 640px) {
+      section { padding: 1.4rem 1.1rem; }
+      header h1 { font-size: 1.6rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="badge">Stanford CS193T · Lecture 07 · Count the Cost</div>
+      <h1>算清 AI 的账：Token 监控、能耗、模型选型与 API Keys</h1>
+      <p class="subtitle">融合官方 34 页 PPT 图解（内嵌高清矢量 SVG）与 49 分钟课堂讲解 · 缓存机制、水电成本、多智能体选型、API 密钥防泄露与数据中心大选风波</p>
+    </header>
+
+    <nav class="toc">
+      <h2>课程目录</h2>
+      <ul>
+        <li><a href="#tools">O. 本周工具与课程脉络</a></li>
+        <li><a href="#usage">I. 监控 Token 消耗：拆解 /usage 报告</a></li>
+        <li><a href="#resources">II. 真实世界的资源账单：水、电与碳</a></li>
+        <li><a href="#selection">III. 智能体模型选型与延迟权衡</a></li>
+        <li><a href="#apikeys">IV. API Keys：程序化调用与泄露陷阱</a></li>
+        <li><a href="#datacenters">V. 时事观察：美国大选与 AI 数据中心风波</a></li>
+        <li><a href="#summary">VI. 全课核心要点速查表</a></li>
+      </ul>
+    </nav>
+
+    <!-- O. 本周工具 -->
+    <section id="tools">
+      <h2>O. 本周工具与课程脉络 <span class="time">Slides 1–3 · 00:00 - 02:02</span></h2>
+      <p>随着大家的期末项目逐步扩大规模，搞清 AI 背后的<strong>金钱成本、延迟成本与地球资源成本</strong>变得至关重要。本周 Tutorial 将在继续使用编程环境的基础上，引入多模型路由与 API 实战：</p>
+      <ul>
+        <li><strong>编码环境：</strong><code class="inline">Claude Code</code>、<code class="inline">ChatGPT Codex</code></li>
+        <li><strong>多模型管理与切换工具：</strong><code class="inline">Hopscotch</code>、<code class="inline">OpenRouter</code>（方便在同一任务下横向切换不同模型并精细管控各自用量）</li>
+        <li><strong>新调用方式：</strong><code class="inline">APIs / API Keys</code>（跳出官方聊天框，把大模型集成进自己的程序与工作流）</li>
+      </ul>
+    </section>
+
+    <!-- I. 监控 Token 消耗 -->
+    <section id="usage">
+      <h2>I. 监控 Token 消耗：深度拆解 Claude Code <code class="inline">/usage</code> <span class="time">Slides 4–14 · 02:02 - 13:22</span></h2>
+      <blockquote>
+        “Je les gère. Je les compte et je les recompte... C'est difficile. Mais je suis un homme sérieux!”（我管理它们。我一遍又一遍地数着它们……这很难，但我是一个严肃的大人！）
+        <span class="author">—— 正在数星星的商人，圣埃克苏佩里《小王子》（Le Petit Prince, 1943）</span>
+      </blockquote>
+
+      <p>在 Claude Code 命令行中输入 <code class="inline">/usage</code>，就能看到一份极其详尽的会话账单（课堂示例花费 <strong>$28.88</strong>，新增 2,797 行、删除 498 行代码）。读懂每一个字段是控本的第一步：</p>
+
+      <table>
+        <thead>
+          <tr>
+            <th>报告指标</th>
+            <th>示例数值</th>
+            <th>深度解读与避坑要点</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Total duration (API)</strong></td>
+            <td><code class="inline">58m 8s</code></td>
+            <td>整个会话中你<strong>等待模型回复的总耗时</strong>（涵盖神经网络矩阵运算 + 网络传输 + 数据中心排队延迟），即所有轮次延迟（Latency）之和。</td>
+          </tr>
+          <tr>
+            <td><strong>Total duration (wall)</strong></td>
+            <td><code class="inline">5h 57m 0s</code></td>
+            <td><strong>挂钟时间（Wall Clock Time）</strong>：从开启会话到当前经过的真实物理时间（包含你阅读回复、起身倒水吃零食的时间）。</td>
+          </tr>
+          <tr>
+            <td><strong>Input tokens</strong></td>
+            <td>Haiku <code class="inline">1.2k</code> / Opus <code class="inline">31.0k</code></td>
+            <td>模型读入的全部词元——绝不只是你打的几句话，而是整个臃肿的上下文窗口（System Prompt、偏好设置、历史对话、连接器定义等）。</td>
+          </tr>
+          <tr>
+            <td><strong>Output tokens</strong></td>
+            <td>Haiku <code class="inline">19</code> / Opus <code class="inline">313.5k</code></td>
+            <td>模型通过 Next-Token 预测生成的全部词元——包括你看到的最终回复，以及<strong>幕后的工具调用 JSON 和推理模型的思维链（CoT）</strong>。</td>
+          </tr>
+          <tr>
+            <td><strong>Prompt Cache（缓存）</strong></td>
+            <td><code class="inline">84.8m</code> read / <code class="inline">749.3k</code> write（99% 命中）</td>
+            <td>把上下文窗口里每轮不变的大块内容（系统指令、整个代码库）预先算好存起来：写入（Write）有少量预付成本，但后续读取（Read）可享<strong>高达 90% 的折扣</strong>！</td>
+          </tr>
+          <tr>
+            <td><strong>Plugin skill-listing footprint</strong></td>
+            <td>vercel 4 skills (<code class="inline">~225 tok/turn</code>)</td>
+            <td><strong>隐形固定税：</strong>只要你给智能体挂载了某个 Skill，其描述就会在每一轮被塞进上下文窗口——<strong>哪怕整场会话一次都没用过这个 Skill，你依然每轮都要买单</strong>。务必定期清理无用技能！</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h3>1. 底层原理：为什么 Prompt Cache 既更快又便宜 90%？（Slide 11 图解）</h3>
+      <p>回到第一课的 <strong>Transformer 注意力机制（Attention）</strong>：计算句子中每个词元对其他词元的注意力权重（例如识别出“teacher”是关键语境，从而把预测重心从 cookies/drinks 推向 seat）需要极其昂贵的矩阵乘法。<strong>缓存的本质就是只算一次注意力结果，把“算完权重后的状态”存下来反复复用</strong>，只要前缀文本没变，后续每轮都不必重头计算。</p>
+
+      <div class="figure-box">
+        <svg viewBox="0 0 860 195" xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, sans-serif">
+          <defs>
+            <marker id="arrDark7" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155"/>
+            </marker>
+            <marker id="arrGreen7" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#166534"/>
+            </marker>
+          </defs>
+
+          <!-- Before Transformer -->
+          <rect x="20" y="25" width="215" height="110" rx="10" fill="#fee2e2" stroke="#dc2626" stroke-width="2"/>
+          <text x="127" y="48" text-anchor="middle" font-size="12" font-weight="700" fill="#991b1b">Before Transformer（原始文本）</text>
+          <text x="127" y="78" text-anchor="middle" font-size="14" fill="#1f2937">The teacher said,</text>
+          <text x="127" y="100" text-anchor="middle" font-size="14" fill="#1f2937">Welcome! Please have a</text>
+          <text x="127" y="123" text-anchor="middle" font-size="10.5" fill="#b91c1c">未计算注意力，每轮重算极贵</text>
+
+          <!-- Arrow 1 -->
+          <line x1="235" y1="80" x2="310" y2="80" stroke="#334155" stroke-width="2.5" marker-end="url(#arrDark7)"/>
+          <text x="272" y="65" text-anchor="middle" font-size="10.5" font-weight="700" fill="#475569">首次写入</text>
+          <text x="272" y="100" text-anchor="middle" font-size="10" fill="#64748b">(Cache Write)</text>
+
+          <!-- After Transformer (Cached) -->
+          <rect x="320" y="18" width="265" height="124" rx="10" fill="#f0fdf4" stroke="#16a34a" stroke-width="2.5"/>
+          <text x="452" y="40" text-anchor="middle" font-size="12" font-weight="700" fill="#166534">After Transformer（存入 Prompt Cache）</text>
+          <text x="452" y="74" text-anchor="middle" font-size="12" fill="#374151">The <tspan font-size="22" font-weight="800" fill="#8c1515">teacher</tspan> said,</text>
+          <text x="452" y="102" text-anchor="middle" font-size="16" font-weight="600" fill="#1f2937">Welcome! <tspan font-size="12" font-weight="400">Please have a</tspan></text>
+          <text x="452" y="128" text-anchor="middle" font-size="10.5" font-weight="600" fill="#15803d">注意力权重已算完定型，直接缓存复用！</text>
+
+          <!-- Arrow 2 -->
+          <line x1="585" y1="80" x2="655" y2="80" stroke="#166534" stroke-width="2.5" marker-end="url(#arrGreen7)"/>
+          <text x="620" y="65" text-anchor="middle" font-size="10.5" font-weight="700" fill="#166534">后续轮次</text>
+          <text x="620" y="100" text-anchor="middle" font-size="10" fill="#15803d">(Cache Read)</text>
+
+          <!-- Benefit box -->
+          <rect x="665" y="25" width="175" height="110" rx="10" fill="#eff6ff" stroke="#006cb8" stroke-width="2"/>
+          <text x="752" y="56" text-anchor="middle" font-size="13" font-weight="700" fill="#006cb8">大幅提速降本</text>
+          <text x="752" y="84" text-anchor="middle" font-size="18" font-weight="800" fill="#166534">最高省 90%</text>
+          <text x="752" y="110" text-anchor="middle" font-size="11" fill="#1e3a8a">直接跳过前缀注意力重算</text>
+
+          <text x="430" y="174" text-anchor="middle" font-size="11.5" fill="#64748b">前提：系统提示词、文档等前缀文本在会话中保持不变（一旦修改历史前缀就会触发缓存失效）</text>
+        </svg>
+        <div class="figure-caption">图 1：Prompt Cache 工作原理——缓存 Transformer 注意力计算后的中间状态，避免每轮重复“消化”海量前缀（复刻自 Slide 11）</div>
+      </div>
+
+      <h3>2. Claude Code 内置的三大省钱建议（Slides 13–14）</h3>
+      <ol>
+        <li><strong>给通用子智能体分配更便宜的模型（占比 94%）：</strong>别把所有琐碎子任务都交给昂贵的旗舰模型（如 Opus 5.5），合理下放给轻量模型（如 Haiku）。</li>
+        <li><strong>切换任务立刻清屏重开（占比 76%）：</strong>运行 <code class="inline">/clear</code>——正是我们反复强调的“换话题，开新窗（New topic, new chat）”。</li>
+        <li><strong>定期审查上下文占比（占比 17%）：</strong>运行 <code class="inline">/context</code> 检查是什么东西塞满了你的上下文窗口。</li>
+      </ol>
+    </section>
+
+    <!-- II. 真实世界资源消耗 -->
+    <section id="resources">
+      <h2>II. 真实世界的资源账单：水、电与碳足迹 <span class="time">Slides 15–16 · 13:22 - 18:41</span></h2>
+      <blockquote>
+        “Mní wičhóni”（Water is life / 水即生命）
+        <span class="author">—— Oceti Šakówin（七大议会之火）护水者，北达科他州立岩抗议（Standing Rock Resistance, 2016）</span>
+      </blockquote>
+
+      <p>Token 和美元有时显得抽象，但背后的<strong>水、电与碳排放</strong>无比真实。由于商业大模型厂商极少公开真实能耗，学界通常结合厂商自报数据以及在开源模型上测得的<strong>跨模态倍率关系</strong>来推算（Slide 16）：</p>
+
+      <div class="figure-box">
+        <svg viewBox="0 0 860 235" xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, sans-serif">
+          <text x="430" y="24" text-anchor="middle" font-size="13.5" font-weight="700" fill="#111827">不同 AI 任务与上下文长度的资源消耗量级对比（相对倍率 / 耗电量）</text>
+
+          <!-- Row 1: Text -->
+          <text x="195" y="60" text-anchor="end" font-size="12" font-weight="600" fill="#374151">中位数纯文本提问 (基准)</text>
+          <rect x="210" y="45" width="18" height="22" rx="4" fill="#16a34a"/>
+          <text x="238" y="61" font-size="11.5" fill="#166534" font-weight="700">1x（Google 2025 自报：0.26 mL 水 · 0.24 Wh · 0.03g CO₂e ≈ 看 9 秒电视）</text>
+
+          <!-- Row 2: Image -->
+          <text x="195" y="98" text-anchor="end" font-size="12" font-weight="600" fill="#374151">图像生成 (MIT Tech Review)</text>
+          <rect x="210" y="83" width="110" height="22" rx="4" fill="#2563eb"/>
+          <text x="330" y="99" font-size="11.5" fill="#1e40af" font-weight="700">20x – 40x 文本消耗</text>
+
+          <!-- Row 3: Reasoning -->
+          <text x="195" y="136" text-anchor="end" font-size="12" font-weight="600" fill="#374151">推理/思考模式 (HuggingFace)</text>
+          <rect x="210" y="121" width="140" height="22" rx="4" fill="#d97706"/>
+          <rect x="350" y="121" width="160" height="22" rx="4" fill="#fde68a" stroke="#d97706" stroke-dasharray="4,2"/>
+          <text x="520" y="137" font-size="11.5" fill="#b45309" font-weight="700">平均 30x，部分模型高达 150x–700x！</text>
+
+          <!-- Row 4: Video -->
+          <text x="195" y="174" text-anchor="end" font-size="12" font-weight="600" fill="#374151">视频生成 (MIT Tech Review)</text>
+          <rect x="210" y="159" width="430" height="22" rx="4" fill="#dc2626"/>
+          <text x="650" y="175" font-size="11.5" fill="#b91c1c" font-weight="700">1,000x – 3,000x（能耗巨兽）</text>
+
+          <!-- Long Context Callout -->
+          <rect x="35" y="196" width="790" height="30" rx="6" fill="#f8fafc" stroke="#cbd5e1"/>
+          <text x="430" y="216" text-anchor="middle" font-size="11.5" fill="#334155"><strong>长上下文代价（Epoch AI 测算）：</strong>输入 10,000 Tokens ≈ <strong>2.5 Wh</strong>（约为基准 10 倍） → 输入 100,000 Tokens ≈ <strong>40 Wh</strong>（暴涨 160 倍以上！）</text>
+        </svg>
+        <div class="figure-caption">图 2：从纯文本到推理模式、超长上下文与视频生成的能耗跃升（汇总自 Slide 16）</div>
+      </div>
+    </section>
+
+    <!-- III. 智能体模型选型 -->
+    <section id="selection">
+      <h2>III. 智能体模型选型与延迟权衡 <span class="time">Slides 17–22 · 18:41 - 29:51</span></h2>
+      <blockquote>
+        “A little chair for the Little, Small, Wee Bear; a middle-sized chair for the Middle Bear; and a great chair for the Great, Huge Bear.”
+        <span class="author">—— Robert Southey, 《三只熊的故事》（The Story of the Three Bears, 1837）· <em>恰如其分，绝非越大越好</em></span>
+      </blockquote>
+
+      <h3>1. 为什么模型绝不是“越大越好”？</h3>
+      <ul>
+        <li><strong>三大核心收益：</strong>小模型不仅<strong>单价更便宜</strong>、<strong>算力与碳足迹更低</strong>，而且拥有更低的 <span class="term">Latency（延迟）</span>——即获得回复的等待时间。</li>
+        <li><strong>多智能体流水线的延迟放大效应：</strong>在单次聊天里慢 2 秒无所谓，但在多步智能体工作流（例如生成与审查之间来回打回 5 次）里，延迟会被成倍累加，直接毁掉用户体验。</li>
+        <li><strong>选型的两个维度：</strong>① 同代模型的<strong>尺寸梯度</strong>（如 <code class="inline">gpt-6-sol / luna / astra</code>）；② 跨代模型的<strong>代际梯度</strong>（如 <code class="inline">gpt-6.1</code> vs. <code class="inline">gpt-5.6</code> vs. <code class="inline">gpt-5-mini</code>），需在能力、速度与价格之间动态权衡。</li>
+      </ul>
+
+      <h3>2. 两大真实架构对比：同名“输出护栏”，为何选型天差地别？</h3>
+      <div class="figure-box">
+        <svg viewBox="0 0 860 275" xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, sans-serif">
+          <defs>
+            <marker id="arrDark7b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155"/>
+            </marker>
+            <marker id="arrRed7b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#dc2626"/>
+            </marker>
+          </defs>
+
+          <!-- Case 1 Container -->
+          <rect x="16" y="10" width="828" height="122" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+          <text x="32" y="32" font-size="12.5" font-weight="700" fill="#0f172a">案例 1：CS 课程 AI 助教（CS106B Wayfinder 真实架构）</text>
+
+          <rect x="32" y="44" width="215" height="68" rx="8" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/>
+          <text x="139" y="64" text-anchor="middle" font-size="12" font-weight="700" fill="#166534">Input Guardrail（输入护栏）</text>
+          <text x="139" y="82" text-anchor="middle" font-size="10.5" fill="#14532d">拦截赤裸裸的“帮我写作业”</text>
+          <text x="139" y="100" text-anchor="middle" font-size="10.5" font-weight="700" fill="#15803d">→ 选轻量/快/便宜模型</text>
+
+          <line x1="247" y1="78" x2="295" y2="78" stroke="#334155" stroke-width="2" marker-end="url(#arrDark7b)"/>
+
+          <rect x="305" y="44" width="245" height="68" rx="8" fill="#faf5ff" stroke="#6b21a8" stroke-width="2"/>
+          <text x="427" y="64" text-anchor="middle" font-size="12" font-weight="700" fill="#6b21a8">Response Generator（核心回复）</text>
+          <text x="427" y="82" text-anchor="middle" font-size="10.5" fill="#4c1d95">结合教材引用、类比与苏格拉底引导</text>
+          <text x="427" y="100" text-anchor="middle" font-size="10.5" font-weight="700" fill="#7e22ce">→ 选强推理/高水平模型</text>
+
+          <line x1="550" y1="78" x2="598" y2="78" stroke="#334155" stroke-width="2" marker-end="url(#arrDark7b)"/>
+
+          <rect x="608" y="44" width="220" height="68" rx="8" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/>
+          <text x="718" y="64" text-anchor="middle" font-size="12" font-weight="700" fill="#166534">Output Guardrail（输出护栏）</text>
+          <text x="718" y="82" text-anchor="middle" font-size="10.5" fill="#14532d">硬标准：是否超过连续 3 行代码？</text>
+          <text x="718" y="100" text-anchor="middle" font-size="10.5" font-weight="700" fill="#15803d">→ 客观明确，选最小最便宜模型！</text>
+
+          <!-- Feedback loop arrow -->
+          <path d="M 718 112 L 718 124 L 427 124 L 427 115" fill="none" stroke="#dc2626" stroke-width="1.8" stroke-dasharray="4,2" marker-end="url(#arrRed7b)"/>
+
+          <!-- Case 2 Container -->
+          <rect x="16" y="146" width="828" height="118" rx="10" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.5"/>
+          <text x="32" y="168" font-size="12.5" font-weight="700" fill="#92400e">案例 2：公司合规与制度 RAG 问答系统（斯坦福员工手册同款架构）</text>
+
+          <rect x="70" y="180" width="305" height="68" rx="8" fill="#faf5ff" stroke="#6b21a8" stroke-width="2"/>
+          <text x="222" y="200" text-anchor="middle" font-size="12" font-weight="700" fill="#6b21a8">Response Generator（RAG 检索作答）</text>
+          <text x="222" y="218" text-anchor="middle" font-size="10.5" fill="#4c1d95">检索 HR/休假/人体实验合规手册并带引用回答</text>
+          <text x="222" y="236" text-anchor="middle" font-size="10.5" font-weight="700" fill="#7e22ce">→ 选强模型</text>
+
+          <line x1="375" y1="214" x2="455" y2="214" stroke="#334155" stroke-width="2" marker-end="url(#arrDark7b)"/>
+
+          <rect x="465" y="180" width="335" height="68" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+          <text x="632" y="200" text-anchor="middle" font-size="12" font-weight="700" fill="#b91c1c">Output Guardrail（LLM-as-Judge 语义核查）</text>
+          <text x="632" y="218" text-anchor="middle" font-size="10.5" fill="#7f1d1d">核验引用真实存在且<strong>解读完全忠于原政策</strong>（防律师式曲解）</text>
+          <text x="632" y="236" text-anchor="middle" font-size="10.5" font-weight="700" fill="#dc2626">→ 与生成器同等复杂的推理重任，必须选强模型！</text>
+        </svg>
+        <div class="figure-caption">图 3：不要按岗位名称死板选型——同样叫 Output Guardrail，判断“是否超过 3 行代码”只需最小模型，而核查政策语义曲解则需要顶级模型（Slides 19–22）</div>
+      </div>
+    </section>
+
+    <!-- IV. API Keys -->
+    <section id="apikeys">
+      <h2>IV. API Keys：程序化调用、成本分摊与泄露陷阱 <span class="time">Slides 23–31 · 29:51 - 42:04</span></h2>
+      <blockquote>
+        “I am the Keymaster.” — Louis / “I am the Gatekeeper.” — Dana
+        <span class="author">—— 电影《捉鬼敢死队》（Ghostbusters, 1984）</span>
+      </blockquote>
+
+      <h3>1. 什么是 API Key？</h3>
+      <p><span class="term">API（Application Programming Interface，应用程序编程接口）</span> 是专门给<strong>计算机程序之间对话</strong>用的接口（而非给人看的聊天界面）。<span class="term">API Key</span> 相当于你的账号密码凭证——只不过交给程序使用，让你的代码能在官方聊天 App 之外代表你调用大模型，并直接把费用记在你的账单上。</p>
+
+      <h3>2. 两种成本分摊模式（以 550 人大课 AI 助教为例）</h3>
+      <div class="grid-2">
+        <div class="mini-card">
+          <h4>模式 A：工具开发者买单（Tool Owner Pays）</h4>
+          <p style="margin-bottom:0;">教授把自己的 API Key（绑定个人信用卡）配置在助教后台，为全班 550 名学生买单。优点是所有学生平等免费使用；风险是一旦被挪作课程之外的用途，账单会失控。</p>
+        </div>
+        <div class="mini-card">
+          <h4>模式 B：用户自带密钥（BYOK / Users Pay Own Bills）</h4>
+          <p style="margin-bottom:0;">开发者只负责开发并免费分享精巧的 AI 工具，每个用户自行申请并填入自己的 API Key，用多少付多少。这极大降低了个人开发者与教育者分享创意工具的财务门槛。</p>
+        </div>
+      </div>
+
+      <h3>3. 致命安全陷阱：前端 API Key 泄露（海盗翻译器演示，Slides 26–31）</h3>
+      <div class="danger-box">
+        <h3>⚠️ 绝不要把 API Key 写死在网页前端代码里！</h3>
+        <p>讲师现场演示了一个用 Claude Code 氛围编程做出来的“海盗语翻译器”网页：只要在 Chrome 里右键点击 <strong>View page source（查看网页源代码 / <code class="inline">Ctrl+U</code>）</strong>，任何人都能清清楚楚看到下面这行硬编码的密钥——别人随手复制走，就能拿你的信用卡免费 Vibe Code 一整套电子游戏！</p>
+      </div>
+
+      <pre class="code-block">&lt;script&gt;
+<span class="hl-danger">  // ❌ 致命错误：将原始 API Key 直接暴露在前端 HTML/JS 中！</span>
+<span class="hl-danger">  const API_KEY = "sk-ant-api03-FAKEkeyForClassDemo-NotReal-Arrr7Qx2...";</span>
+
+  const response = await fetch("https://api.anthropic.com/v1/messages", {
+    method: "POST",
+    headers: {
+      "content-type": "application/json",
+      "x-api-key": API_KEY,
+<span class="hl-danger">      "anthropic-dangerous-direct-browser-access": "true"  // 厂商自带的危险警示头！</span>
+    },
+    body: JSON.stringify({ model: "claude-opus-5-5", ... })
+  });
+&lt;/script&gt;</pre>
+
+      <div class="info-box">
+        <strong>实战防线：</strong>把 API Key 当作绑定了信用卡的最高级密码，<strong>严禁发短信、贴便签或写进前端公开源码</strong>，必须藏在后端服务器环境变量中。下次用 Vibe Coding 做带 LLM 功能的网页应用时，务必把<strong>“检查代码是否存在 API Key 泄露”</strong>写进代码审查金鱼（Goldfish）的必查清单！
+      </div>
+    </section>
+
+    <!-- V. 时事观察 -->
+    <section id="datacenters">
+      <h2>V. 时事观察：2026 年 11 月美国大选与 AI 数据中心风波 <span class="time">Slides 32–33 · 42:04 - 48:59</span></h2>
+      <blockquote>
+        “All I want is to buy up 40,000 acres of God's untouched splendor and replace it with a very loud computer that steals your job.”（我只是想买下 4 万英亩上帝未曾雕琢的绝美土地，换成一台震耳欲聋、还会抢走你工作的巨型电脑而已。）
+        <span class="author">—— SNL 演员 James Austin Johnson 模仿《创智赢家》投资人 Kevin O'Leary（2026 年 10 月）</span>
+      </blockquote>
+
+      <p>这句讽刺台词源自犹他州盐湖城以北的真实冲突：Kevin O'Leary 计划在宁静的乡村兴建巨型 AI 数据中心，引发当地居民强烈抵制——不仅圈占海量未开发土地，且 GPU 散热需消耗巨量淡水（威胁本就在干涸的<strong>大盐湖 Great Salt Lake</strong>），而支撑供电的柴油发电机涡轮更带来持续不断的巨大噪音。</p>
+
+      <h3>2026 年 11 月 3 日美国选举中的“反数据中心浪潮”</h3>
+      <div class="stat-grid">
+        <div class="stat-card">
+          <div class="num">40 / 41</div>
+          <div class="desc">11 月 3 日 10 个州的 41 项数据中心公投中，<strong>40 项投出反对票</strong>（全年 13 州共 50 项）</div>
+        </div>
+        <div class="stat-card">
+          <div class="num">76%</div>
+          <div class="desc">CBS 出口民调：<strong>76% 选民反对</strong>在自己所在社区建数据中心</div>
+        </div>
+        <div class="stat-card">
+          <div class="num">56%</div>
+          <div class="desc">CNBC 出口民调：<strong>56% 选民</strong>将 AI 与数据中心列为投票的关键/主要考量</div>
+        </div>
+        <div class="stat-card">
+          <div class="num">$3.8亿+</div>
+          <div class="desc">提及数据中心议题的竞选电视广告总投放额（Telegraph）</div>
+        </div>
+      </div>
+
+      <ul>
+        <li><strong>标志性政坛震荡：</strong>此前最积极以数据中心拉动经济的德克萨斯州，州长 <strong>Greg Abbott</strong> 在竞选中不敌挑战者 <strong>Gina Hinojosa</strong>，其亲数据中心政策成为核心失分点之一。</li>
+        <li><strong>马斯克的无奈调侃：</strong>重仓德州数据中心的 Elon Musk 在大选次日（2026 年 11 月 4 日）发推感慨：<em>“Data centers in space looking pretty appealing right now.”（现在看来，把数据中心建到太空里挺有吸引力的。）</em>——地球上几乎已没有社区欢迎它们。</li>
+        <li><strong>回到个人选择：</strong>当你在为任务挑选大模型、放任上下文无限膨胀时，请记住——社会公众正在用选票清晰表达：他们不愿为无节制的算力与电力消耗买单。</li>
+      </ul>
+    </section>
+
+    <!-- VI. 速查表 -->
+    <section id="summary">
+      <h2>VI. 全课核心要点速查表</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>核心主题</th>
+            <th>关键概念</th>
+            <th>一句话实战准则</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Token 监控</strong></td>
+            <td><code class="inline">/usage</code> · Prompt Cache · Skill Footprint</td>
+            <td>善用缓存享受高达 90% 折扣；及时清理不用的 Skill 避免每轮白交“固定税”；换任务立刻 <code class="inline">/clear</code>。</td>
+          </tr>
+          <tr>
+            <td><strong>真实能耗</strong></td>
+            <td>水/电/碳 · 跨模态倍率 · 长上下文代价</td>
+            <td>纯文本能耗极微，但推理模式（30x–700x）、十万级长上下文（40 Wh）与视频生成（1,000x–3,000x）代价惊人。</td>
+          </tr>
+          <tr>
+            <td><strong>模型选型</strong></td>
+            <td>Latency（延迟）· 按任务难度分级</td>
+            <td>绝非越大越好；在多智能体流水线里，客观简单规则用最小模型降延迟，高语义核查才上强模型。</td>
+          </tr>
+          <tr>
+            <td><strong>API Keys</strong></td>
+            <td>程序凭证 · 成本分摊 · 前端防泄露</td>
+            <td>严禁将 API Key 硬编码在前端 HTML/JS 中；Vibe Coding 网页上线前务必让审查金鱼专门查泄露。</td>
+          </tr>
+          <tr>
+            <td><strong>社会成本</strong></td>
+            <td>数据中心水电噪音与社区抵制</td>
+            <td>算力不是凭空变出来的，每一次精简上下文与合理选型，都是对真实水电资源与社区承载力的尊重。</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <footer>
+      <p>整理自 Stanford CS193T Lecture 07（Count the Cost: AI Costs, Tokens, Energy, Model Choice &amp; API Keys）官方 34 页 Slides 与 49 分钟课堂视频</p>
+    </footer>
+  </div>
+</body>
+</html>
