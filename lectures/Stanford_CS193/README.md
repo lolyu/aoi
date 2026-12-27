@@ -1,8 +1,10 @@
 # Stanford CS193
 
+<img width="951" height="1142" alt="image" src="https://github.com/user-attachments/assets/67705bd0-8fa1-49d1-8563-53732e792549" />
+
+
 ## how to write good prompts?
 
-# 如何写好一个 Prompt
 
 > **底层心法**：像优秀管理者给聪明的新实习生派活一样——目标清晰、材料给足、分步验收、保持上下文干净。
 
